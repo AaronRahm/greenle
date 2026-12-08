@@ -1,0 +1,18 @@
+i don't know. these are the original instructions my professor had given me:
+
+
+
+1. Set up a directory (folder) on your computer for Codex or a similar tool (Claude, Antigravity) to work in.
+2.  Tell Codex to use that directory.
+3.  Install git in that directory. Codex can help with this, and I will demo it tomorrow (again; I've showed it before). This turns the directory into a repository (repo) under version control.
+4. Sign up for GitHub, if you haven't already, and sign into it. (Most of you have already signed up for GitHub for Education)
+5. Give Codex an initial prompt to build something in the directory. Have it build it as a website initially (it tends to do that by default).
+6. Tell Codex to commit its work in the repo. It will understand what you mean
+7. Have it "push" your work to GitHub.
+8. Repeat the following steps at least nine times:
+   1. Ask Codex to make a change to the project
+   2. Commit and push the changes (this creates a new version)
+9. When you are happy with the project, ask Codex to write a markdown (.md) file that fully describes the project into the repo, and commit and push it.
+10. Ask Codex to make a shareable URL of your project hosted on openai's servers, or somewhere else shareable.
+11. Share the URL and  the GitHub with me electronically over email, as well as all of the prompts that were fed to the AI.
+12. This step is not required, but you can ask Codex to document the the code, and then you can look through it on Github or in VS-Code and try to figure out how it works.
