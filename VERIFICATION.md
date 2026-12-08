@@ -1,3 +1,15 @@
+# First Git-tracked baseline — December 8, 2026
+
+The user confirmed physical trackpad playtesting with contours off before the first commit, approved a public `greenle` repository, completed Apple's Command Line Tools installation, and authorized GitHub CLI. Git 2.39.5 is working, and the GitHub account was verified as AaronRahm.
+
+All three existing Node suites passed during baseline preparation: rolling/terrain physics, swept cup capture and drop, and all 27 course/hole combinations with scoring. Game and server syntax checks passed. The prompt exporter reproduced all 13 numbered prompt files byte-for-byte in the combined record, with four earlier operational messages also included. No gameplay behavior changed during setup; whitespace cleanup removed one existing blank-line space in a shader and an extra blank line in `.gitignore`.
+
+Reviewed and committed 41 files as **First Git-tracked version of Greenle Course Play**, hash `4c46bd0eab884ba053cb8ce9a3a3fbfcee4d5643`. This captures the already-developed Course Play game and earlier local changes; no earlier commit history was reconstructed. Local credentials, installed tools and system files are excluded. The commit uses the account's GitHub noreply address.
+
+Pushed `main` to https://github.com/AaronRahm/greenle and verified its remote branch hash matches the local baseline. An unauthenticated GitHub API request returned the same branch hash; an unauthenticated raw README download matched the local file byte-for-byte. Repository visibility is PUBLIC, and authenticated ownership reports ADMIN. The subsequent setup-verification documentation does not count as a project revision cycle. Completed post-baseline prompt/change/commit/push cycles: **0**. Final game deployment awaits the requested revisions.
+
+---
+
 # Direct camera controls in Keys mode — December 8, 2026
 
 ## Camera gestures

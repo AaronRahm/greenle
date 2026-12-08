@@ -88,4 +88,6 @@ The original prompt is in `prompts/001-initial.txt`; subsequent change prompts a
 
 The project repository is [AaronRahm/greenle](https://github.com/AaronRahm/greenle). This baseline is the **first Git-tracked version of Greenle Course Play**, including the earlier local changes. See `SUBMISSION.md` for baseline verification, the revision-cycle count and remaining submission steps. Earlier local changes are preserved as history but do not count as post-push revision cycles without the professor's confirmation. The final public game deployment follows the required revisions.
 
+The [baseline commit, 4c46bd0](https://github.com/AaronRahm/greenle/commit/4c46bd0eab884ba053cb8ce9a3a3fbfcee4d5643), was pushed and verified on December 8, 2026. The repository and committed README were checked without authentication. The baseline and setup-verification documentation are separate from the required user-prompted revision cycles.
+
 `PROMPT-RECORD.txt` combines the verbatim numbered prompts and recovered earlier operational messages. Regenerate it with `node scripts/export-prompts.mjs` after saving each new prompt. The baseline records the existing Course Play build; it does not reconstruct commits for the original one-green prototype or subsequent local-only work.
