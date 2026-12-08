@@ -1,0 +1,1 @@
+one more thing. i don't love how the inspect is set up. when the controls is selected as keys. can you just make it that you can rotate and inspect the green by grabbing and rotating with the mouse, and zoom in and out with two fingers scroll on the trackpad. keep the inspect as it was for pointer because it wouldn't work otherwise

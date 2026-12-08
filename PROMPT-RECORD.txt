@@ -1,0 +1,154 @@
+GREENLE — VERBATIM USER PROMPT RECORD
+
+Numbered source files are reproduced without rewriting their text.
+Four earlier operational/continuation messages were recovered from the
+visible conversation and inserted at their original chronological positions.
+Setup confirmations are preserved as received. Headers and separators are
+archive metadata. This record does not imply that each message earned a
+revision cycle; only verified post-baseline commits and pushes do that.
+
+
+===== prompts/001-initial.txt =====
+
+> # Build the first playable version of Read the Green
+>
+> Build **Read the Green**, a desktop browser putting game where the challenge is reading a sloped green, choosing a line, and judging the pace. The first version should have **one well-designed putt** with a noticeable break and two complete control schemes.
+>
+> ## The green and camera
+>
+> - Build a real 3D putting surface with one starting position, one cup, and a gentle side slope. Design the putt so aiming directly at the cup with reasonable pace misses on the low side, while aiming uphill with the right pace can hole it.
+> - Start with a low, behind-the-ball view that makes the cup and the shape of the green visible. Let the player orbit and tilt the camera to inspect the slope from the side, behind the cup, or from a higher angle. Include a one-action return to the behind-the-ball view.
+> - Provide visible camera controls usable with a trackpad, alongside pointer dragging in a clearly indicated inspection mode. Camera movement should preserve the selected putting line and never trigger a stroke.
+> - Make the slope readable through the shape of the terrain, lighting, and shading. Add an optional contour overlay for players who want help reading the green. Keep the aim indicator straight so players still have to judge the break.
+>
+> ## Putting controls
+>
+> Let the player switch between **Keyboard** and **Mouse / Trackpad** using a visible control. Show a short guide for the selected scheme.
+>
+> **Keyboard**
+>
+> - Use **Left** and **Right** to rotate the aim. A tap makes a small adjustment and holding a key turns continuously.
+> - Hold **Down** to draw the putter back and build power. Lock the aim when the backswing begins.
+> - Release **Down** to hold the selected power. Press **Up** to swing. This should feel like setting the backswing and then making a deliberate forward stroke, so take the shot as soon as Up is pressed.
+> - Press **Esc** before striking to cancel the backswing and return to aiming.
+>
+> **Mouse / Trackpad**
+>
+> - Move the pointer to aim, then press on the ball or its visible strike area and pull back to set power. Lock the selected aim as the pullback begins. Release to putt.
+> - Also provide a **click or tap to lock aim, adjust a power slider, then press Putt** option for players who find holding a trackpad click awkward.
+>
+> Both schemes should show the same aim line and power feedback and produce the same shot for the same angle and power. Ignore stroke inputs while the ball is rolling.
+>
+> ## Ball movement and feedback
+>
+> - Make the ball follow the terrain. Use the local slope to influence the ball’s direction and speed, with rolling resistance that brings it to a natural stop. The same shot from the same position should behave consistently.
+> - Let the player putt again from wherever the ball stops. Keep the ball on a playable surface so misses and overshoots can be recovered.
+> - Make cup capture depend on both position and speed. A well-paced ball can drop in, while a ball hit too hard can roll past the cup.
+> - Count one stroke per putt. Give the player clear feedback for backswing power, ball contact, and holing out. Add subtle strike and cup sounds with a mute control. Include a **Reset** button that restores the original lie and clears the stroke count.
+>
+> ## Visual direction and first-version scope
+>
+> Aim for the feel of standing on a quiet, well-kept green. Use soft directional light, restrained mowing stripes, a readable cup, and a crisp white ball with a contact shadow. Prioritize smooth camera movement and a satisfying last few inches of roll. Keep the interface compact so the green gets most of the screen.
+>
+> Keep this version to one green, one starting lie, and one cup. Use a browser-friendly setup that can be hosted as a static site. Put the main tuning values for slope, rolling resistance, aim sensitivity, and power in one obvious place so we can refine the feel in later versions.
+>
+> ## Workspace and verification
+>
+> Inspect the selected workspace and check Git status before editing. Preserve any existing work. Build the game and verify the normal play flow in a browser if available. Check that both control schemes can complete a hole, that camera movement preserves aim, that a straight putt breaks downhill, and that reset restores the initial state. Report what you verified, anything you could only check through code, and how I can open the game locally. Leave the initial commit and push for my next prompt.
+
+**What you need to do.** Keep a verbatim copy of this prompt and each later change prompt for your submission. When the first build is ready, try it on your trackpad before committing. Take a few putts without the contour overlay and see whether you can predict which way the ball will break. If the read is clear but the stroke feels awkward, you’ve already found a good next iteration. You’ll also need to be signed into GitHub when it’s time for the first push.
+
+
+===== prompts/002-run-server.txt =====
+
+run `node server.mjs`
+
+
+===== prompts/003-visuals-and-release-stroke.txt =====
+
+it's not bad but theres a few things to work on. first i think the slope is too hard to read. it just looks flat. can you work on that: make the slope more visible through perhaps shadows or whatever. then i'd also appreciate it if you improved the graphics. make the game more beautiful - draw from the game Firewatch. and have the scenery be animated, trees swaying in sunlight and leaves flying with the wind for instance. also change the keyboard controls so that the front arrow to strike is not needed: only pull back with the back arrow and release to strike. lets do that first and then i'll probably have more to add.
+
+
+===== prompts/004-roll-grain-and-compact-ui.txt =====
+
+right now the physics of the rolling isn't too realistic, the ball rolls a little too much. let's play with the realism meter a little bit, add some texture to the grass maybe even some little tiny bounces of the ball as it rolls. also add another factor being what direction the cut grass is leaning on the green, which affects the speed at which the ball stops. also just generally make the ball roll for less time - it takes a little too long to stop as if there was no friction right now. also make the UV cleaner - up to you how much it takes up too much of the screen especially now that the visuals are so nice. add keybinds to make it easier and simpler too if anything: like R to reset for instance.
+
+
+===== prompts/005-cup-capture-and-flag.txt =====
+
+im playing it but when i play the ball doesn't seem to want to go into the hole. can you check that and fix it? make sure that the ball doesn't need to stop exactly on the hole for it to count, and you could even add a slight dropping into the cup animation. also make the hole 5% larger and the flag 15% taller.
+
+
+===== Earlier session message (not a revision cycle) =====
+
+how do i run the game again?
+
+===== Earlier session message (not a revision cycle) =====
+
+run node sever.mjs
+
+===== Earlier session message (not a revision cycle) =====
+
+close the server
+
+===== prompts/006-greenle-course-play.txt =====
+
+okay lets do some more modifications until i show my professor. I want there to a be a little satisfying animation when you make the put, perhaps something like confetti that shoots out of the cup. Giving it a second before displaying the "You made it". I also want to take this in two different ways. I want the final version to be some kind of Wordle inspired game called "Greenle" where everyday is a different green to read, in a different animated and beautiful environment. say for some days it could even be like under water or something. but for now, given i need to show the project to my professor, let's also make a "Greenle Course Play" version where you play 9 holes on one course/in one environment, where the green changes every hole giving you a completely new green to read. Also have the green get progressively more complicated as you get to the 9th hole. and then have it so that whenever you want you can click on a little globe icon on the top right or left of the UI and it makes the camera swoop out and zoom all the way out to reveal a little planet that you can spin around and select a course to play on indicated on different points on this little planet. some in the ocean. thus having a cool underwater with fish swimming around theme. some in the arctic. etc. 
+
+
+===== Earlier session message (not a revision cycle) =====
+
+i don't know if you finished before my usage limit ran out. if not please keep going from where you left off now
+
+===== prompts/007-detailed-coral-current-fish.txt =====
+
+can you make the school of fish more detailed in coral current. make the fish themselves look more like fish and less like an oval and some other shapes put together
+
+
+===== prompts/008-direct-keyboard-camera.txt =====
+
+one more thing. i don't love how the inspect is set up. when the controls is selected as keys. can you just make it that you can rotate and inspect the green by grabbing and rotating with the mouse, and zoom in and out with two fingers scroll on the trackpad. keep the inspect as it was for pointer because it wouldn't work otherwise
+
+
+===== prompts/009-submission-and-git-workflow.txt =====
+
+I’m ready to finish Greenle for Professor Zeidenberg’s vibe-coding assignment. Use the existing CS Project workspace and follow AGENTS.md. I authorize the first commit and push after I confirm that I’ve physically playtested the game on my trackpad with contours off.\
+\
+1\. Check the current state. Inspect the project files, README, numbered prompt files, and Git setup. The last check found no local repository, and the system Git command failed because Apple’s Command Line Tools were missing. Check again and help me get Git working. If macOS needs me to accept an installer or GitHub needs me to sign in, tell me exactly what to do and continue once I’ve done it.\
+\
+2\. Set up GitHub and push the baseline. After I confirm the trackpad playtest, initialize Git if needed, connect this project to a GitHub repo I control, and verify the repo’s visibility lets my professor access it. Review which files will be included, then commit and push the baseline. If we start from the current Greenle build, label it accurately as the first Git-tracked version. Verify the push and give me the repo URL.\
+\
+3\. Track the required revisions. My professor asks for at least nine cycles after the initial push, each with a prompt from me, an actual project change, a commit, and a push. If I got started with him in class, his instructions call for at least ten additional prompts. Count completed cycles from the actual history. The earlier local changes are documented in prompts/ and were made before Git was set up. Count them toward the required cycles only if my professor confirms they qualify. After the baseline push, ask me for the first change I want. For each change, save my exact prompt in the next numbered file before editing, test what changed, commit it, push it, and tell me the running count. Wait for my next change prompt each time.\
+\
+4\. Finish the documentation. After the final revision, update README.md to describe the finished project, how to play, how to run it locally, and how the main features work. Commit and push the documentation.\
+\
+5\. Publish the game. Deploy the final static site using GitHub Pages or another shareable host. Verify that the published URL opens and the game loads in a fresh browser session without requiring the professor to sign in.\
+\
+6\. Prepare the submission. Give me the playable URL, the GitHub repo URL, and the complete verbatim prompt record, including the initial build prompt and the earlier local prompts. Draft a short email to Professor Zeidenberg with both links and the prompt record. Leave it ready for my review.\
+\
+Start by checking Git and the workspace, then take the setup as far as you can. Flag the exact point where you need me to install something, sign in, or confirm the playtest.
+
+
+===== prompts/010-continue-setup.txt =====
+
+use my credits and continue
+
+
+===== prompts/011-setup-confirmations.txt =====
+
+<send_user_message_question_reply>
+[{"questionItemId":"[\"request_user_input_async\",\"call_7ce330776476438aa7acb7eca5a33f02\",0]","question":"Please open macOS Terminal, run `xcode-select --install`, click Install, review and accept Apple’s license if you agree, and wait for Done. Has the installation finished?","answer":"Installing now"},{"questionItemId":"[\"request_user_input_async\",\"call_7ce330776476438aa7acb7eca5a33f02\",1]","question":"Have you physically played several Greenle putts using your trackpad with contours turned off? Your confirmation is required before the first commit and push.","answer":"Yes, I completed that playtest"},{"questionItemId":"[\"request_user_input_async\",\"call_7ce330776476438aa7acb7eca5a33f02\",2]","question":"For GitHub, may I use a new public repository named `greenle` so Professor Zeidenberg can view the code without signing in? If you prefer an existing repository, provide its URL.","answer":"Use a public greenle repository"}]
+</send_user_message_question_reply>
+
+
+===== prompts/012-git-installed-and-signing-in.txt =====
+
+okay apple installer finished i think. now i'll sign into github
+
+
+===== prompts/013-github-authorization-complete.txt =====
+
+okay github sign in and access is complete
+
+
+===== END OF PROMPT RECORD =====

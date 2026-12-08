@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Greenle · Course Play</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="game">
+  <canvas id="view" aria-label="3D putting green"></canvas>
+  <header>
+    <div class="brand"><span class="eyebrow">COURSE PLAY</span><h1>Greenle<span>•</span></h1><p id="courseName">Pinehaven</p></div>
+    <div class="header-right">
+      <div class="hole-info">
+        <div class="score"><button id="scoreToggle" aria-label="Open scorecard" aria-expanded="false"><span id="holeNumber">01 / 09</span></button><strong id="distance">5.5 m</strong><span id="strokes">0 strokes</span></div>
+        <div class="grain-read" title="With the grass lean rolls faster; against it stops sooner."><span id="grainArrow" aria-hidden="true">↑</span><span id="grainRead">Against grain</span></div>
+      </div>
+      <button id="globe" class="globe-button" aria-label="Explore courses (E)" title="Explore courses (E)"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M5 6.5c4 2 10 2 14 0M5 17.5c4-2 10-2 14 0"/></svg></button>
+    </div>
+  </header>
+  <aside id="scorePanel" class="panel score-panel" aria-label="Course scorecard" hidden>
+    <div class="panel-title"><span class="eyebrow">YOUR ROUND</span><button class="close" id="closeScore" aria-label="Close scorecard">×</button></div>
+    <h2 id="scoreCourse">Pinehaven</h2><div id="scorecard" class="scorecard"></div><p id="scoreTotal"></p>
+    <p class="help-note">R replays the current hole. Earlier holes stay on your card. Course progress is kept while this tab is open.</p>
+  </aside>
+  <div id="holeIntro" class="hole-intro"><span id="holeMeta" class="eyebrow"></span><h2 id="holeTitle"></h2><p id="holeRead"></p></div>
+
+  <aside id="cameraPanel" class="panel camera" aria-label="Camera and settings" hidden>
+    <div class="panel-title"><span class="eyebrow">LOOK AROUND</span><button class="close" id="closeCamera" aria-label="Close camera panel">×</button></div>
+    <p id="cameraHint" class="camera-hint">Drag the green to look around. Two-finger scroll to zoom.</p>
+    <button id="inspect" aria-pressed="false" hidden>Inspect <kbd>I</kbd></button>
+    <div class="arrows"><button id="orbitLeft" aria-label="Orbit left">↶</button><button id="tiltUp" aria-label="Raise camera">↑</button><button id="tiltDown" aria-label="Lower camera">↓</button><button id="orbitRight" aria-label="Orbit right">↷</button></div>
+    <div id="zoomControls" class="zoom-controls" role="group" aria-label="Camera zoom"><button id="zoomOut" aria-label="Zoom out">−</button><span id="zoomLabel">100%</span><button id="zoomIn" aria-label="Zoom in">+</button></div>
+    <button id="home">Behind the ball <kbd>H</kbd></button>
+    <label><input type="checkbox" id="contours"> Contours <kbd>C</kbd></label>
+    <label><input type="checkbox" id="grainOverlay"> Grass grain <kbd>G</kbd></label>
+    <label><input type="checkbox" id="motion" checked> Scenery animation</label>
+    <button id="mute" aria-pressed="false" aria-label="Mute sound">Sound on <kbd>M</kbd></button>
+  </aside>
+
+  <aside id="helpPanel" class="panel help" aria-label="Controls and shortcuts" hidden>
+    <div class="panel-title"><span class="eyebrow">A LITTLE FIELD GUIDE</span><button class="close" id="closeHelp" aria-label="Close help">×</button></div>
+    <p><b>Keyboard</b> · ← → to aim. Hold ↓ for pace; release to putt. Esc cancels before release. Drag the green to look around; two-finger scroll to zoom.</p>
+    <p><b>Pointer</b> · Pull back from the ball and release. Or tap a line, set the slider, then Putt. Use Inspect (I) before dragging to look around.</p>
+    <dl class="shortcuts">
+      <div><dt><kbd>R</kbd></dt><dd>Reset the hole</dd></div>
+      <div><dt><kbd>I</kbd></dt><dd>Pointer: inspect / return to putting</dd></div>
+      <div><dt><kbd>H</kbd></dt><dd>Camera behind the ball</dd></div>
+      <div><dt><kbd>E</kbd></dt><dd>Explore courses / return</dd></div>
+      <div><dt><kbd>N</kbd></dt><dd>Next hole after holing out</dd></div>
+      <div><dt><kbd>V</kbd></dt><dd>View & settings</dd></div>
+      <div><dt><kbd>C</kbd> <kbd>G</kbd></dt><dd>Contours / grass grain</dd></div>
+      <div><dt><kbd>M</kbd> <kbd>?</kbd></dt><dd>Mute / this guide</dd></div>
+    </dl>
+    <p class="help-note">Keys: drag directly to orbit and tilt; scroll to zoom. Pointer: turn on Inspect to drag or use arrow keys to look. Your putting line stays set. H restores the behind-the-ball view and normal zoom.</p>
+    <p class="help-note"><b>Read the grain:</b> the arrow points with the grass lean. Rolling against it slows the ball more. The faint turf arrows appear with G. Contours show equal heights at 8 cm intervals.</p>
+  </aside>
+
+  <div id="status" class="status" role="status" aria-live="polite" data-phase="aim"><span id="phase">FIND YOUR LINE</span><p id="message">Read the slope. Trust the pace.</p></div>
+  <footer>
+    <section class="controls" aria-label="Putting controls">
+      <div class="control-top">
+        <div class="tabs" role="group" aria-label="Control scheme"><button id="keyboard" class="selected" aria-label="Keyboard" aria-pressed="true">Keys</button><button id="mouse" aria-label="Mouse / Trackpad" aria-pressed="false">Pointer</button></div>
+        <div class="power-row"><span>PACE</span><div class="meter"><div id="fill"></div></div><strong id="powerLabel">0%</strong></div>
+        <div class="utility"><button id="reset" aria-label="Reset (R)" title="Reset (R)">↺ <kbd>R</kbd></button><button id="viewMenu" aria-controls="cameraPanel" aria-expanded="false" title="View & settings (V)">View</button><button id="helpToggle" aria-label="Controls and shortcuts (?)" aria-controls="helpPanel" aria-expanded="false">?</button></div>
+      </div>
+      <p id="guide"></p>
+      <div id="tapControls" hidden><button id="lock">Lock aim</button><input id="slider" aria-label="Putt power" type="range" min="0" max="100" value="0"><button id="putt">Putt →</button></div>
+    </section>
+  </footer>
+  <section id="win" role="dialog" aria-label="Hole result" hidden>
+    <span id="winEyebrow" class="eyebrow">BEAUTIFULLY READ</span><h2 id="winTitle">You made it.</h2><p id="winText"></p>
+    <div id="resultCard" class="scorecard"></div><div class="result-actions"><button id="next" class="primary">Next hole <span>→</span></button><button id="again">Replay hole <kbd>R</kbd></button></div>
+  </section>
+  <section id="planetUI" aria-label="Choose a course" hidden>
+    <div class="planet-heading"><span class="eyebrow">A SMALL WORLD. A NEW PERSPECTIVE.</span><h2>Find your next green.</h2><p>Three places to get a little lost.</p></div>
+    <button id="returnCourse" class="planet-return">← Return to your hole <kbd>E</kbd></button>
+    <div id="planetMarkers"></div>
+    <div class="planet-bottom">
+      <div class="planet-orbit"><button id="planetLeft" aria-label="Spin planet left">↶</button><span>Drag to spin the planet</span><button id="planetRight" aria-label="Spin planet right">↷</button></div>
+      <div id="courseCards" class="course-cards"></div>
+      <div class="course-selection"><div><span id="selectedSubtitle" class="eyebrow"></span><p id="selectedDescription"></p></div><button id="playCourse" class="primary">Play Pinehaven →</button></div>
+      <p class="daily-note">GREENLE · COURSE PLAY <span>Daily greens are a future adventure.</span></p>
+    </div>
+  </section>
+  <div id="travelVeil" aria-hidden="true"></div>
+
+</main>
+<script type="module" src="game.js"></script>
+</body>
+</html>

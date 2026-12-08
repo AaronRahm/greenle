@@ -1,0 +1,9 @@
+{
+  "name": "greenle-course-play",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node tests/physics.mjs && node tests/cup.mjs && node tests/courses.mjs"
+  }
+}

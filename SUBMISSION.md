@@ -1,0 +1,64 @@
+# Greenle submission record
+
+## Current state
+
+- Project: **Greenle · Course Play**, with three environments and nine holes per course.
+- Baseline: **not committed or pushed yet**. When pushed, label it **First Git-tracked version of Greenle Course Play**. It already includes the earlier local revisions; it is not the original one-green prototype.
+- Completed post-baseline revision cycles: **0**.
+- Required cycles: at least **9** after the baseline push. If the project was started with Professor Zeidenberg in class, the user's instructions require at least **10 additional prompts**. In-class status is not yet confirmed; plan for 10 until clarified.
+- Earlier local work has **no credit toward this count** unless the professor confirms it qualifies. No earlier commits, push dates, or approvals have been reconstructed.
+- Physical trackpad playtest with contours off: **confirmed by the user on December 8, 2026**, in `prompts/011-setup-confirmations.txt`.
+- Git installation: **verified working**, version 2.39.5 (Apple Git-154), with tools at `/Library/Developer/CommandLineTools`. The local repository is initialized on `main`; no commits yet.
+- GitHub: signed in as **AaronRahm**. Created the requested public repository at **https://github.com/AaronRahm/greenle** and connected it as `origin`.
+- Published playable URL: not yet deployed.
+
+## First push checklist
+
+1. Physical trackpad playtest with contours off: **user confirmed; complete**.
+2. Git installation and local repository initialization on `main`: **complete**.
+3. GitHub account, repository ownership and public visibility: **verified**, AaronRahm/greenle; authenticated access reports ADMIN and an unauthenticated repository request succeeds.
+4. Baseline file review: **complete**, 41 files covering source, tests, licensed dependency, documentation and prompts. Local credentials, tool installations and generated logs are excluded.
+5. Repository-local commit identity: **configured**, using AaronRahm and its GitHub-provided noreply address.
+6. Create the baseline commit, push it, and verify local and remote commit IDs match. Record its hash and repository URL below.
+7. Ask the user for their first post-baseline change prompt.
+
+Proposed baseline contents: the game HTML/CSS/JavaScript and central tuning file; local server and package metadata; Three.js and its license; all three existing test suites; README, verification and working instructions; prompt sources and the exported prompt record; this submission ledger and `.gitignore`. No GitHub CLI binaries, account credentials or personal system files belong in the repository.
+
+Baseline commit: pending. Repository URL: https://github.com/AaronRahm/greenle. Public repository metadata is readable without authentication; verify the committed content after pushing.
+
+## Revision cycle ledger
+
+Count a cycle only after a user prompt produces a real project change, its relevant checks pass, a commit is created, and that commit is verified on the remote. A prompt file, a local edit, or a commit without a successful push is not a completed cycle. Keep the original numbered prompt files intact. Operational messages and final documentation/deployment work are separate unless the professor explicitly accepts them as cycles.
+
+| Cycle | Exact user prompt | Actual change | Verification | Commit | Verified pushed |
+| --- | --- | --- | --- | --- | --- |
+
+No completed cycles yet. Update this ledger from actual Git history after each successful push; do not create fictional entries to meet the assignment count. Wait for the user's next change prompt between cycles.
+
+## Prompt archive
+
+`prompts/001-initial.txt` through `prompts/008-direct-keyboard-camera.txt` preserve the initial build and earlier saved prompts. `prompts/009-submission-and-git-workflow.txt` preserves the submission request; subsequent prompts continue the existing numbering.
+
+`prompts/earlier-session-messages.json` records four earlier operational/continuation messages recovered from the visible conversation, with their chronological locations. They were not previously saved as numbered change prompts and are not revision cycles. `scripts/export-prompts.mjs` combines those messages and the numbered originals into `PROMPT-RECORD.txt`, preserving the source text without paraphrasing. Labels and separators are archive metadata, not part of the prompts. Regenerate the export after each newly saved prompt:
+
+```sh
+node scripts/export-prompts.mjs
+```
+
+## Final steps after the required revisions
+
+- Update README to describe the final features, play controls, local run instructions and architecture; commit and push that documentation.
+- Publish the static game using GitHub Pages or an agreed host. Verify the live URL in a fresh browser session without professor sign-in and check that all assets load.
+- Verify the repository is accessible to the professor and that the required revision commits are present remotely.
+- Regenerate and deliver the complete prompt record, playable URL and repository URL.
+- Draft the short email to Professor Zeidenberg with both links and the prompt record. Leave it for user review; do not send it.
+
+## Setup verification — December 8, 2026
+
+Reviewed AGENTS.md, README, all eight earlier numbered prompts, the static entry point, tuning, server, dependency license and test layout. No `.git` directory was found in the workspace or the checked parent directories. System Git and `xcode-select` could not find Apple's developer tools; GitHub CLI and Homebrew were also unavailable.
+
+All three existing suites passed when invoked directly with Node: physics, cup/drop capture, and all 27 course/hole combinations with scoring. Syntax checks passed for `game.js` and `server.mjs`. `npm` is unavailable in this session; no dependency installation is needed to run the direct Node commands. A focused scan of project text found no matching credential/private-key patterns. This was a source/file review, not a comprehensive security audit. The existing game behavior was not changed for setup.
+
+Prepared official GitHub CLI 2.106.1 outside the project and verified its archive's SHA-256 against GitHub's release metadata. After successful browser authorization, installed it at `~/.local/bin/gh` so future pushes do not depend on temporary files. The tool and credentials are not part of the baseline. The prompt exporter passed its syntax check; the first export was checked byte-for-byte against all 11 source prompts then present, alongside four earlier operational messages. Later messages continue the numbering and are included when the archive is regenerated.
+
+After the user finished Apple's installation, verified `git --version` reports 2.39.5 (Apple Git-154) and `xcode-select -p` resolves to `/Library/Developer/CommandLineTools`. Initialized the previously untracked workspace on `main`. GitHub authorization completed successfully; the signed-in API identity is AaronRahm. Configured the repository-local commit identity with that username and its GitHub ID-based noreply address, plus the GitHub CLI credential helper. No personal email address is included in commit metadata.

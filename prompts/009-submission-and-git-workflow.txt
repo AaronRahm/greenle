@@ -1,0 +1,15 @@
+I’m ready to finish Greenle for Professor Zeidenberg’s vibe-coding assignment. Use the existing CS Project workspace and follow AGENTS.md. I authorize the first commit and push after I confirm that I’ve physically playtested the game on my trackpad with contours off.\
+\
+1\. Check the current state. Inspect the project files, README, numbered prompt files, and Git setup. The last check found no local repository, and the system Git command failed because Apple’s Command Line Tools were missing. Check again and help me get Git working. If macOS needs me to accept an installer or GitHub needs me to sign in, tell me exactly what to do and continue once I’ve done it.\
+\
+2\. Set up GitHub and push the baseline. After I confirm the trackpad playtest, initialize Git if needed, connect this project to a GitHub repo I control, and verify the repo’s visibility lets my professor access it. Review which files will be included, then commit and push the baseline. If we start from the current Greenle build, label it accurately as the first Git-tracked version. Verify the push and give me the repo URL.\
+\
+3\. Track the required revisions. My professor asks for at least nine cycles after the initial push, each with a prompt from me, an actual project change, a commit, and a push. If I got started with him in class, his instructions call for at least ten additional prompts. Count completed cycles from the actual history. The earlier local changes are documented in prompts/ and were made before Git was set up. Count them toward the required cycles only if my professor confirms they qualify. After the baseline push, ask me for the first change I want. For each change, save my exact prompt in the next numbered file before editing, test what changed, commit it, push it, and tell me the running count. Wait for my next change prompt each time.\
+\
+4\. Finish the documentation. After the final revision, update README.md to describe the finished project, how to play, how to run it locally, and how the main features work. Commit and push the documentation.\
+\
+5\. Publish the game. Deploy the final static site using GitHub Pages or another shareable host. Verify that the published URL opens and the game loads in a fresh browser session without requiring the professor to sign in.\
+\
+6\. Prepare the submission. Give me the playable URL, the GitHub repo URL, and the complete verbatim prompt record, including the initial build prompt and the earlier local prompts. Draft a short email to Professor Zeidenberg with both links and the prompt record. Leave it ready for my review.\
+\
+Start by checking Git and the workspace, then take the setup as far as you can. Flag the exact point where you need me to install something, sign in, or confirm the playtest.

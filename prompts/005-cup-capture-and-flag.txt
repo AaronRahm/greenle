@@ -1,0 +1,1 @@
+im playing it but when i play the ball doesn't seem to want to go into the hole. can you check that and fix it? make sure that the ball doesn't need to stop exactly on the hole for it to count, and you could even add a slight dropping into the cup animation. also make the hole 5% larger and the flag 15% taller.

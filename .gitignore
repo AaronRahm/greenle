@@ -1,0 +1,27 @@
+# Local system and editor files
+.DS_Store
+._*
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Local credentials and agent settings
+.env
+.env.*
+!.env.example
+.aws/
+.codex/
+.agents/
+.config/
+*.pem
+*.key
+
+# Dependencies and generated local output
+node_modules/
+coverage/
+playwright-report/
+test-results/
+*.log
+.tmp/
+.cache/

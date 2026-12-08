@@ -1,0 +1,18 @@
+[
+  {
+    "afterNumber": 5,
+    "text": "how do i run the game again?"
+  },
+  {
+    "afterNumber": 5,
+    "text": "run node sever.mjs"
+  },
+  {
+    "afterNumber": 5,
+    "text": "close the server"
+  },
+  {
+    "afterNumber": 6,
+    "text": "i don't know if you finished before my usage limit ran out. if not please keep going from where you left off now"
+  }
+]
