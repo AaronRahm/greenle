@@ -1,4 +1,16 @@
-# First Git-tracked baseline — December 8, 2026
+# Greenle verification
+
+## Final gameplay build — December 14, 2026
+
+The [revision ledger](SUBMISSION.md#revision-cycle-ledger) links all nine changes and records the checks performed for each. The seven Node suites cover the 27 Free Play holes, 365 daily layouts, cup capture, scoring, saves, records, settings and streaks. The prompt export was checked against the 23 numbered originals and nine additional messages in chronological order.
+
+Browser playthroughs covered the welcome guide, a daily miss, a two-stroke win, a hole in one, the rocket ride and access to all three courses. A repeated ace kept one day of streak credit. Copying and pasting the five-line result matched the preview. Preferences persisted across a closed and reopened tab.
+
+The course-record check used an isolated local preview with sample scores on the first eight Pinehaven holes. The ninth putt finished in 17 total strokes. Starting a new round and refreshing kept the 17-stroke record, a separate 27-stroke Coral Current record and an empty Aurora Reach record. Automated checks also covered lower and higher totals, partial rounds and blocked storage.
+
+The user confirmed physical trackpad playtesting with contours off before the original baseline. The later browser checks used automation. The remaining notes describe specific earlier builds and their limitations at the time.
+
+## First Git-tracked baseline — December 8, 2026
 
 The user confirmed physical trackpad playtesting with contours off before the first commit, approved a public `greenle` repository, completed Apple's Command Line Tools installation, and authorized GitHub CLI. Git 2.39.5 is working, and the GitHub account was verified as AaronRahm.
 
