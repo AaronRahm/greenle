@@ -1,0 +1,1 @@
+okay now lets make it so that your progress on each course saves even if you refresh the page or close the game

@@ -18,7 +18,9 @@ Start at Pinehaven. Read the terrain and its lighting, aim uphill as needed, and
 
 A successful ball rolls into the cup, then a small burst of confetti rises from the opening. The result waits another 1.2 seconds before appearing. Choose **Next hole** or press **N**. The ninth result shows the complete scorecard and offers a new round. Par is 21.
 
-Click the **globe** at the top right, or press **E**, to swoop out to the planet. Drag the planet, use its spin buttons, or use Left/Right. Select a course pin or course card, then Play/Resume. **Return to your hole**, E, or Esc returns to the current course. Exploring pauses ball movement and celebrations. Switching courses preserves each round and lie **while the tab stays open**; refreshing starts fresh.
+Click the **globe** at the top right, or press **E**, to swoop out to the planet. Drag the planet, use its spin buttons, or use Left/Right. Course cards show the current hole and total strokes for each round in progress. Select a course pin or course card, then Play/Resume. **Return to your hole**, E, or Esc returns to the current course. Exploring pauses ball movement and celebrations.
+
+**Progress saves automatically for each course.** Reopen the same game address in the same browser profile to resume your last course with its scorecard, current hole, strokes and ball position. A putt in motion resumes rolling. A finished hole reopens at the result so you can advance. Closing during a backswing cancels it. Saves stay in this browser and are lost if you clear the site's data. If the browser blocks saving, the scorecard lets you know and you can still switch courses while the tab stays open.
 
 The hole counter at the top opens the scorecard. **R resets only the current hole**, clearing its strokes and restoring its original lie; earlier scores remain. After completing all nine holes, **Play a new round** resets that course.
 
@@ -59,6 +61,7 @@ Camera drag and zoom feel use `cameraOrbitSensitivity`, `cameraTiltSensitivity`,
 | --- | --- |
 | `game.js` | Inputs, game phases, course sessions, camera travel, UI |
 | `round.js` | Nine-hole progression and scoring |
+| `progress.js` | Local saves, scorecard and ball validation, and restoring the last course |
 | `physics.js` | Active terrain, deterministic roll, grain, swept cup capture |
 | `cup-animation.js` / `celebration.js` | Drop into the cup and confetti |
 | `actors.js` | Ball, cup, flag, putter, aim, true contours, grain arrows |
@@ -76,9 +79,10 @@ Scene resources are disposed when switching holes; the renderer is reused. Every
 node tests/physics.mjs
 node tests/cup.mjs
 node tests/courses.mjs
+node tests/progress.mjs
 ```
 
-Or `npm test`. These cover terrain gradients, stopping, grain, determinism, speed-sensitive capture/drop, recoverable misses, all 27 course/hole combinations, scoring, and the nine-hole limit. `VERIFICATION.md` records browser playthroughs and what still needs hands-on checking.
+Or `npm test`. These cover terrain gradients, stopping, grain, determinism, speed-sensitive capture/drop, recoverable misses, all 27 course/hole combinations, scoring, the nine-hole limit, saved rounds and recovery from interrupted shots or damaged saves. `VERIFICATION.md` records browser playthroughs and what still needs hands-on checking.
 
 The browser checks are functional automation, separate from a physical trackpad playtest. The user confirmed physical trackpad playtesting with contours off on December 8, 2026, before the first commit.
 

@@ -188,4 +188,9 @@ Once I’m happy with the game, update the README and prompt archive, rerun the 
 i want to improve the design of the globe menu screen. make the earth look more visually interesting, and more complex. don't spend too much time on this
 
 
+===== prompts/016-save-course-progress.txt =====
+
+okay now lets make it so that your progress on each course saves even if you refresh the page or close the game
+
+
 ===== END OF PROMPT RECORD =====

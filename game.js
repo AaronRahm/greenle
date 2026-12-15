@@ -6,21 +6,21 @@ import { createActors, placeOnTurf } from './actors.js';
 import { createCelebration } from './celebration.js';
 import { createPlanet } from './planet.js';
 import { newRound, recordHole, nextHole, roundTotal, roundComplete } from './round.js';
+import { loadProgress, saveProgress } from './progress.js';
 import { cupDropPose } from './cup-animation.js';
 const $=id=>document.getElementById(id),canvas=$('view');
-let round=newRound(),currentCourse=COURSES[0];
-setHole(courseHole(round.courseId,0));
+const {sessions:courseSessions,lastCourseId,available}=loadProgress();
+let round,currentCourse;
 let world,renderer,scene,camera,green,ballMesh,shadow,aim,putter,strikeArea,contact,contours,grain,grainArrows,flag,celebration;
-let mode='green',travel=null,celebrationTime=0,introTime=0,selectedCourse='pines';
-const courseSessions=new Map();
+let mode='green',travel=null,celebrationTime=0,introTime=0,selectedCourse=lastCourseId;
 const planet=createPlanet($('planetMarkers'),selectCourse);
-let ball = newBall(), angle = Math.atan2(H.cup.x-H.start.x,H.start.z-H.cup.z), power = 0, phase = 'aim', scheme = 'keyboard';
+let ball, angle, power = 0, phase = 'aim', scheme = 'keyboard';
 let strokes = 0, inspect = false, muted = false, drag = null, audio;
 const keys = new Set();
 let az = 0, elev = T.cameraElevation, targetAz = 0, targetElev = T.cameraElevation;
 let cameraDistance = T.cameraDistance, targetDistance = T.cameraDistance;
 const initialFocus = () => new THREE.Vector3(ball.x * 0.55 + H.cup.x * 0.45, height(ball.x,ball.z), ball.z * 0.55 + H.cup.z * 0.45);
-const focus = initialFocus();
+const focus = new THREE.Vector3();
 const grainOrigin=new THREE.Vector3(),grainTip=new THREE.Vector3(),rollAxis=new THREE.Vector3();
 let accumulator = 0, previous = 0, contactTime = 0, drop = null;
 const ray = new THREE.Raycaster(), pointer = new THREE.Vector2();
@@ -90,6 +90,7 @@ function shoot() {
   setPanel(null);
   contactTime = 0.25;
   strokes++; phase = 'rolling'; clearDrag(); keys.clear(); sound();
+  saveSession();
   message('Let it roll.'); updateUI();
 }
 function directAngle() {return Math.atan2(H.cup.x-ball.x,ball.z-H.cup.z);}
@@ -99,6 +100,7 @@ function reset() {
   round.scores[round.holeIndex]=null;
   clearDrag(); keys.clear(); inspect = false; contactTime = 0; drop = null; celebrationTime=0;celebration.clear();
   targetAz = az = -angle; targetElev = elev = T.cameraElevation; cameraDistance = targetDistance = T.cameraDistance; focus.copy(initialFocus());
+  saveSession();
   $('win').hidden = true; message('Read the slope. Trust the pace.');updateScorecard(); updateUI();
 }
 function setScheme(next) {
@@ -200,10 +202,15 @@ function showHoleIntro() {
 function scoreMarkup() {
   return round.scores.map((score,i)=>`<div class="${i===round.holeIndex?'current':''}"><small>${i+1}</small><strong>${score??'–'}</strong></div>`).join('');
 }
+function totalStrokesLabel(card,currentStrokes) {
+  // The scorecard already includes this hole as soon as the ball drops.
+  const total=roundTotal(card)+(card.scores[card.holeIndex]===null?currentStrokes:0);
+  return `${total} ${total===1?'stroke':'strokes'}`;
+}
 function updateScorecard() {
   $('scoreCourse').textContent=currentCourse.name;$('scorecard').innerHTML=scoreMarkup();
   const completed=round.scores.filter(x=>x!==null).length;
-  $('scoreTotal').textContent=`${roundTotal(round)} strokes · ${completed} of 9 holes complete`;
+  $('scoreTotal').textContent=`${totalStrokesLabel(round,strokes)} · ${completed} of 9 holes complete`;
 }
 function showResult() {
   const complete=roundComplete(round);
@@ -230,6 +237,18 @@ function populateCourses() {
   $('courseCards').querySelectorAll('button').forEach(b=>b.onclick=()=>selectCourse(b.dataset.course));
   selectCourse(selectedCourse);
 }
+function updateCourseProgress() {
+  for(const card of $('courseCards').querySelectorAll('button')) {
+    const course=COURSES.find(c=>c.id===card.dataset.course);
+    const saved=courseSessions.get(course.id);
+    let detail=`9 holes · ${course.subtitle}`;
+    if(saved && (saved.strokes || saved.round.holeIndex)) {
+      const status=roundComplete(saved.round)?'Complete':`Hole ${saved.round.holeIndex+1} of 9`;
+      detail=`${status} · ${totalStrokesLabel(saved.round,saved.strokes)}`;
+    }
+    card.querySelector('small').textContent=detail;
+  }
+}
 function selectCourse(id) {
   selectedCourse=id;
   const course=COURSES.find(c=>c.id===id);
@@ -239,31 +258,42 @@ function selectCourse(id) {
   $('courseCards').querySelectorAll('button').forEach(b=>{b.classList.toggle('selected',b.dataset.course===id);b.setAttribute('aria-pressed',b.dataset.course===id);});
   planet.select(id);
 }
+function showSaveStatus(saved) {
+  $('saveStatus').textContent=saved?'Progress saves automatically in this browser.':
+    'Saving is unavailable. Keep this tab open to hold your progress.';
+}
 function saveSession() {
-  courseSessions.set(currentCourse.id,{round,ball,angle,strokes,phase:ball.holed?'holed':phase,az,elev,targetAz,targetElev,cameraDistance,targetDistance,inspect});
+  const session={round,ball,angle,strokes,phase:ball.holed?'holed':phase,az,elev,targetAz,targetElev,cameraDistance,targetDistance,inspect};
+  courseSessions.set(currentCourse.id,session);
+  showSaveStatus(saveProgress(session));
+}
+function loadCourse(id) {
+  currentCourse=COURSES.find(c=>c.id===id);
+  const saved=courseSessions.get(id);
+  round=saved?.round??newRound(id);setHole(courseHole(id,round.holeIndex));
+  ball=saved?.ball??newBall();angle=saved?.angle??directAngle();strokes=saved?.strokes??0;phase=saved?.phase??'aim';
+  az=saved?.az??-angle;elev=saved?.elev??T.cameraElevation;targetAz=saved?.targetAz??az;targetElev=saved?.targetElev??elev;inspect=scheme==='mouse'&&(saved?.inspect??false);
+  cameraDistance=saved?.cameraDistance??T.cameraDistance;targetDistance=saved?.targetDistance??cameraDistance;
+  power=0;accumulator=0;contactTime=0;drop=null;celebrationTime=0;clearDrag();keys.clear();
+  buildWorld();$('win').hidden=true;
+  message(phase==='holed'?'A well-judged finish.':phase==='rolling'?'Let it roll.':'Read the slope. Trust the pace.');
+  if(phase==='holed')showResult();
+  updateScorecard();
+  if(!saved)showHoleIntro();else{introTime=0;$('holeIntro').classList.remove('show');}
 }
 function enterCourse(id) {
   if(mode!=='planet')return;
   if(id!==currentCourse.id){
-    saveSession();currentCourse=COURSES.find(c=>c.id===id);
-    const saved=courseSessions.get(id);
-    round=saved?.round??newRound(id);setHole(courseHole(id,round.holeIndex));
-    ball=saved?.ball??newBall();angle=saved?.angle??directAngle();strokes=saved?.strokes??0;phase=saved?.phase??'aim';
-    az=saved?.az??-angle;elev=saved?.elev??T.cameraElevation;targetAz=saved?.targetAz??az;targetElev=saved?.targetElev??elev;inspect=scheme==='mouse'&&(saved?.inspect??false);
-    cameraDistance=saved?.cameraDistance??T.cameraDistance;targetDistance=saved?.targetDistance??cameraDistance;
-    power=0;accumulator=0;contactTime=0;drop=null;celebrationTime=0;clearDrag();keys.clear();
-    buildWorld();$('win').hidden=true;
-    message(phase==='holed'?'A well-judged finish.':phase==='rolling'?'Let it roll.':'Read the slope. Trust the pace.');
-    if(phase==='holed')showResult();
-    updateScorecard();
-    if(!saved)showHoleIntro();else{introTime=0;$('holeIntro').classList.remove('show');}
+    loadCourse(id);
+    saveSession();
   }
   beginTravel('green');
 }
 function togglePlanet() {
   if(travel)return;
   if(mode==='planet'){enterCourse(currentCourse.id);return;}
-  cancel();keys.clear();clearDrag();setPanel(null);selectCourse(currentCourse.id);beginTravel('planet');
+  cancel();keys.clear();clearDrag();setPanel(null);
+  saveSession();updateCourseProgress();selectCourse(currentCourse.id);beginTravel('planet');
 }
 function beginTravel(destination) {
   travel={destination,elapsed:0};mode='travel';keys.clear();clearDrag();
@@ -340,7 +370,11 @@ window.addEventListener('keyup', e => {
 });
 function loseFocus() { keys.clear(); cancel(); clearDrag(); }
 window.addEventListener('blur', loseFocus);
-document.addEventListener('visibilitychange', () => { if (document.hidden) loseFocus(); });
+function saveRollingBall() { if (ball.rolling) saveSession(); }
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { loseFocus(); saveRollingBall(); }
+});
+window.addEventListener('pagehide', saveRollingBall);
 
 function hit(e) {
   const r = canvas.getBoundingClientRect();
@@ -440,7 +474,7 @@ function resize() {
   renderer.setSize(innerWidth,innerHeight);planet.resize(innerWidth,innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
 }
 window.addEventListener('resize', resize);
-buildWorld();populateCourses();showHoleIntro();resize();updateUI();updateScorecard();
+loadCourse(lastCourseId);populateCourses();showSaveStatus(available);updateUI();
 function frame(now) {
   requestAnimationFrame(frame);
   const dt = previous ? Math.min((now - previous) / 1000, 0.05) : 0;
@@ -484,6 +518,7 @@ function frame(now) {
         phase = 'aim'; angle = Math.atan2(H.cup.x - ball.x, ball.z - H.cup.z); power = 0;
         message('A new lie. Read it again.');
       }
+      saveSession();
       updateUI();
     }
   } else accumulator = 0;
