@@ -4,7 +4,7 @@
 
 - Project: **Greenle · Course Play**, with three environments and nine holes per course.
 - Baseline: **committed, pushed and verified on December 8, 2026** as [4c46bd0](https://github.com/AaronRahm/greenle/commit/4c46bd0eab884ba053cb8ce9a3a3fbfcee4d5643), **First Git-tracked version of Greenle Course Play**. It already includes the earlier local revisions; it is not the original one-green prototype.
-- Completed post-baseline revision cycles: **0**.
+- Completed post-baseline revision cycles: **1 of 9**.
 - Required cycles: at least **9** after the baseline push, according to step 8 of the professor's original instructions, supplied verbatim in `prompts/014-professor-assignment.txt`. The supplied assignment replaces the earlier provisional ten-cycle plan; it contains no separate in-class requirement.
 - Earlier local work has **no credit toward this count** unless the professor confirms it qualifies. No earlier commits, push dates, or approvals have been reconstructed.
 - Physical trackpad playtest with contours off: **confirmed by the user on December 8, 2026**, in `prompts/011-setup-confirmations.txt`.
@@ -20,7 +20,7 @@
 4. Baseline file review: **complete**, 41 files covering source, tests, licensed dependency, documentation and prompts. Local credentials, tool installations and generated logs are excluded.
 5. Repository-local commit identity: **configured**, using AaronRahm and its GitHub-provided noreply address.
 6. Baseline commit and push: **verified complete**. Local HEAD, remote `main`, and GitHub's unauthenticated branch reference all matched the full baseline hash below. Its README was fetched without credentials and matched the local file byte-for-byte.
-7. Awaiting the user's first post-baseline project change prompt. The target is nine verified revision cycles.
+7. Track each verified project change in the ledger below.
 
 Baseline contents: the game HTML/CSS/JavaScript and central tuning file; local server and package metadata; Three.js and its license; all three existing test suites; README, verification and working instructions; prompt sources and the exported prompt record; this submission ledger and `.gitignore`. No GitHub CLI binaries, account credentials or personal system files are included.
 
@@ -32,8 +32,9 @@ Count a cycle only after a user prompt produces a real project change, its relev
 
 | Cycle | Exact user prompt | Actual change | Verification | Commit | Verified pushed |
 | --- | --- | --- | --- | --- | --- |
+| 1 | [Globe design](prompts/015-globe-design.txt) | Added irregular islands, snowy ridges, clustered trees, shallow coastal water, drifting cloud banks and a starry sky. Fitted the planet above the menu controls. | Checked 1280 × 720 and 732 × 825 layouts, drag and spin controls, all three pins, and entry into Coral Current. No browser errors or warnings. | [a18487f](https://github.com/AaronRahm/greenle/commit/a18487f71dc682793fd8d7b8fc4b6920de6648a6) | Yes, remote main matched on December 14, 2026. |
 
-No completed cycles yet. The initial baseline, setup-verification documentation and assignment-clarification record are excluded from this count. Update this ledger from actual Git history after each successful push; do not create fictional entries to meet the assignment count. Wait for the user's next change prompt between cycles.
+The initial baseline, setup records and ledger-only updates are excluded from this count. Update this ledger after each verified push and wait for the user's next change prompt between cycles.
 
 ## Prompt archive
 
@@ -41,7 +42,7 @@ No completed cycles yet. The initial baseline, setup-verification documentation 
 
 `prompts/014-professor-assignment.txt` preserves the professor's original 12-step assignment as supplied by the user. Step 8 calls for at least nine prompted changes, each committed and pushed. The final descriptive Markdown file, shareable hosting and submission email follow those revisions. Looking through additional code documentation is optional.
 
-`prompts/earlier-session-messages.json` records four earlier operational/continuation messages recovered from the visible conversation, with their chronological locations. They were not previously saved as numbered change prompts and are not revision cycles. `scripts/export-prompts.mjs` combines those messages and the numbered originals into `PROMPT-RECORD.txt`, preserving the source text without paraphrasing. Labels and separators are archive metadata, not part of the prompts. Regenerate the export after each newly saved prompt:
+`prompts/earlier-session-messages.json` preserves operational and continuation messages in their original order. They do not count toward the revisions. `scripts/export-prompts.mjs` combines them with the numbered originals in `PROMPT-RECORD.txt`. The archive adds labels and separators around each verbatim message. Regenerate it after saving a new prompt.
 
 ```sh
 node scripts/export-prompts.mjs
