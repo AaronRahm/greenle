@@ -172,7 +172,8 @@ function buildWorld() {
   world=createScenery(canvas,renderer,currentCourse.theme);
   ({renderer,scene,camera,green}=world);
   ({ballMesh,shadow,aim,putter,strikeArea,contact,contours,grain,grainArrows,flag}=createActors(scene));
-  flag.material.color.set(currentCourse.color);
+  flag.material.color.set(currentCourse.flagColor ?? currentCourse.color);
+  if(currentCourse.flagColor) flag.material.emissive.copy(flag.material.color).multiplyScalar(.34);
   celebration=createCelebration(scene,currentCourse.color);
   contours.visible=$('contours').checked;grainArrows.visible=$('grainOverlay').checked;
   ballMesh.position.set(ball.x,height(ball.x,ball.z)+T.ballRadius,ball.z);

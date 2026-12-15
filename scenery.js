@@ -9,8 +9,8 @@ import { createEnvironment } from './environments.js';
 export function createScenery(canvas, existingRenderer, theme = 'forest') {
   const palettes = {
     forest: {fog:0xc4b19b, density:.009, sky:0xc8dfec, bounce:0x454c31, sun:0xffd5a0, horizon:0xf56e29, zenith:0x33667a, green:0x769653, high:0x9bab60, collar:0x4b6840, rough:0x8c8d4c, ridges:[0xbe9c91,0x8b8b91,0x5d7c7d]},
-    underwater: {fog:0x267f90, density:.018, sky:0x8de6ed, bounce:0x244d66, sun:0xc7fff1, horizon:0x24677c, zenith:0x46b7c8, green:0x428b79, high:0x6aa78a, collar:0x286f69, rough:0x95b5a6, ridges:[0x348896,0x326e83,0x285b71]},
-    arctic: {fog:0x8eabc9, density:.008, sky:0xb2cdf2, bounce:0x304364, sun:0xffdaca, horizon:0xc3a9be, zenith:0x142f55, green:0x638d83, high:0x83ab9d, collar:0x698d93, rough:0xc1d8e0, ridges:[0x9dabbf,0x8cacc5,0x7299b8]}
+    underwater: {fog:0x08799b, density:.020, sky:0xace8ff, bounce:0x185780, sun:0xfff4d3, green:0x358471, high:0x69b288, collar:0x216360, rough:0xbdd7b5},
+    arctic: {fog:0x637fba, density:.012, sky:0x91b6ff, bounce:0x21254d, sun:0xd6f7ff, green:0x548f86, high:0x88bdab, collar:0x4b8292, rough:0xb3d2f5}
   };
   const palette=palettes[theme], surfaceTime={value:0};
   let seed = T.scenerySeed;
@@ -38,60 +38,16 @@ export function createScenery(canvas, existingRenderer, theme = 'forest') {
   sun.shadow.blurSamples = 8;
   scene.add(sun);
 
-  const sky = new THREE.Mesh(new THREE.SphereGeometry(210, 32, 24), new THREE.ShaderMaterial({
-    side: THREE.BackSide, depthWrite: false, fog: false,
-    uniforms: { sunDirection: { value: sun.position.clone().normalize() }, horizon:{value:new THREE.Color(palette.horizon)}, zenith:{value:new THREE.Color(palette.zenith)} },
-    vertexShader: `varying vec3 vDirection;
-      void main(){vDirection=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-    fragmentShader: `varying vec3 vDirection; uniform vec3 sunDirection; uniform vec3 horizon; uniform vec3 zenith;
-      void main(){
-        vec3 d=normalize(vDirection);
-
-        vec3 col=mix(horizon,zenith,smoothstep(-.03,.8,d.y));
-        float facing=max(0.,dot(d,sunDirection));
-        col+=vec3(.39,.21,.055)*pow(facing,18.);
-        col=mix(col,vec3(1.,.89,.62),smoothstep(.9990,.9995,facing));
-        gl_FragColor=vec4(col,1.);
-        #include <tonemapping_fragment>
-        #include <colorspace_fragment>
-      }`
-  }));
-  scene.add(sky);
-
-  // Mountain ridges wrap the scene so orbiting never reveals a flat backdrop.
-  for (const [radius, baseHeight, color, phase] of [
-    [156, 36, palette.ridges[0], 1.5], [113, 26, palette.ridges[1], 0.4], [77, 17, palette.ridges[2], 2.1]
-  ]) {
-    const positions = [], colors = [], count = 96;
-    const peaks = Array.from({ length: count + 1 }, (_, i) => {
-      const a = i / count * Math.PI * 2;
-      return baseHeight * (0.65 + 0.22 * Math.sin(a * 5 + phase) + 0.17 * Math.sin(a * 9) + random() * 0.22);
-    });
-    peaks[count] = peaks[0];
-    for (let i = 0; i < count; i++) {
-      const a = i / count * Math.PI * 2, b = (i + 1) / count * Math.PI * 2;
-      const left = [Math.sin(a) * radius, peaks[i], Math.cos(a) * radius];
-      const right = [Math.sin(b) * radius, peaks[i + 1], Math.cos(b) * radius];
-      const middle=(a+b)/2;
-      const foot=[Math.sin(middle)*radius*.78,-8,Math.cos(middle)*radius*.78];
-      const previousFoot=[Math.sin(middle-Math.PI*2/count)*radius*.78,-8,Math.cos(middle-Math.PI*2/count)*radius*.78];
-      const lit=new THREE.Color(color).multiplyScalar(0.98+random()*.04);
-      const shade=new THREE.Color(color).multiplyScalar(0.91+random()*.04);
-      positions.push(...left,...right,...foot, ...previousFoot,...left,...foot);
-      for(let j=0;j<3;j++)colors.push(lit.r,lit.g,lit.b);
-      for(let j=0;j<3;j++)colors.push(shade.r,shade.g,shade.b);
-    }
-    const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-    geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
-    scene.add(new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, fog: false, toneMapped: false })));
-  }
+  if (theme === 'forest') addForestSky(scene, palette, sun, random);
 
   function landHeight(x, z) {
     const cx = THREE.MathUtils.clamp(x, -8, 8), cz = THREE.MathUtils.clamp(z, -11, 11);
     const distance = Math.hypot(x - cx, z - cz);
     const hills = -0.5 + Math.sin(x * 0.12) * 1.4 + Math.cos(z * 0.13) * 0.9;
-    return mix(height(cx, cz), hills, smooth(distance, 0, 18));
+    // Carry the edge slope a little way into the snow or sand. The original
+    // putting surface and the mesh used for pointer aiming stay unchanged.
+    const extension = theme === 'forest' ? 0 : Math.exp(-distance*.88);
+    return mix(height(cx+(x-cx)*extension, cz+(z-cz)*extension), hills, smooth(distance, 0, 18));
   }
 
   const grainCanvas = document.createElement('canvas');
@@ -131,8 +87,11 @@ export function createScenery(canvas, existingRenderer, theme = 'forest') {
       const rough = new THREE.Color(palette.rough).multiplyScalar(0.91 + Math.sin(x * 1.6 + z) * 0.06);
       if (putting) {
         greenColor.lerp(collar, smooth(edge, 0.89, 0.94));
-        greenColor.lerp(rough, smooth(edge, 0.99, 1.04));
-      } else greenColor.copy(rough).lerp(new THREE.Color(palette.collar), 0.25 + 0.2 * Math.sin(x * 0.2 + z * 0.17));
+        greenColor.lerp(rough, theme==='forest' ? smooth(edge, .99, 1.04) : smooth(edge, .965, 1.009));
+      } else {
+        const coverage = theme === 'forest' ? 1 : smooth(edge, 1.04, 1.58);
+        greenColor.copy(rough).lerp(collar, coverage * (0.25 + 0.2 * Math.sin(x * 0.2 + z * 0.17)));
+      }
       colors.push(greenColor.r, greenColor.g, greenColor.b);
     }
     geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
@@ -148,9 +107,17 @@ export function createScenery(canvas, existingRenderer, theme = 'forest') {
       shader.uniforms.surfaceTime=surfaceTime;
       shader.fragmentShader='varying vec2 vCupXZ; uniform float surfaceTime; uniform vec2 cupCentre; uniform float cupRadius;\n'+shader.fragmentShader;
       shader.fragmentShader=shader.fragmentShader.replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\nif(distance(vCupXZ,cupCentre)<cupRadius) discard;');
+      // Intersecting ripples focus the light, especially on the sand beyond the green.
+      if (theme === 'underwater') shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>', `
+        vec2 p = vCupXZ * 2.6;
+        float t = surfaceTime * .44;
+        p += .58 * sin(p.yx * 1.15 + t) + .25 * cos(p * 1.7 - t);
+        float ripple = sin(p.x + t) + cos(p.y - t) + .64 * sin(p.x + p.y + t);
+        float caustic = 1. - smoothstep(.0, .26, abs(ripple));
+        float fringe = smoothstep(4., 11., length(vCupXZ));
+        outgoingLight *= 1. + (.065 + .31 * fringe) * caustic;
+        #include <opaque_fragment>`);
     };
-    const compileTurf=material.onBeforeCompile;
-    material.onBeforeCompile=shader=>{compileTurf(shader);if(theme==='underwater')shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>', `outgoingLight *= 1. + .12 * pow(abs(sin(vCupXZ.x*2.3+sin(vCupXZ.y*1.8+surfaceTime*.6)) * cos(vCupXZ.y*2.7+surfaceTime*.4)), 7.);\n#include <opaque_fragment>`);};
     material.customProgramCacheKey=()=> 'turf-cup-'+theme;
     const mesh = new THREE.Mesh(geometry, material);
     mesh.receiveShadow = true;
@@ -163,9 +130,12 @@ export function createScenery(canvas, existingRenderer, theme = 'forest') {
 
   const dispose=()=>disposeScene(scene);
   if(theme !== 'forest') {
-    const environment=createEnvironment(scene,theme,landHeight,random);
-    let elapsed=0;
-    return {renderer,scene,camera,green,dispose,update(dt,motion){if(motion)elapsed+=dt;surfaceTime.value=elapsed;environment.update(elapsed);return elapsed;}};
+    const environment=createEnvironment(scene,theme,landHeight,random,H.rotation,surfaceTime);
+    return {renderer,scene,camera,green,dispose,update(dt,motion){
+      if(motion) surfaceTime.value+=dt;
+      environment.update(surfaceTime.value);
+      return surfaceTime.value;
+    }};
   }
 
   // One wind field drives tree crowns, their shadow maps, and the long grass.
@@ -334,4 +304,55 @@ export function disposeScene(scene) {
   });
   for(const m of materials){for(const value of Object.values(m))if(value?.isTexture)textures.add(value);m.dispose();}
   textures.forEach(t=>t.dispose());geometries.forEach(g=>g.dispose());scene.clear();
+}
+
+function addForestSky(scene, palette, sun, random) {
+  const sky = new THREE.Mesh(new THREE.SphereGeometry(210, 32, 24), new THREE.ShaderMaterial({
+    side: THREE.BackSide, depthWrite: false, fog: false,
+    uniforms: { sunDirection: { value: sun.position.clone().normalize() }, horizon:{value:new THREE.Color(palette.horizon)}, zenith:{value:new THREE.Color(palette.zenith)} },
+    vertexShader: `varying vec3 vDirection;
+      void main(){vDirection=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+    fragmentShader: `varying vec3 vDirection; uniform vec3 sunDirection; uniform vec3 horizon; uniform vec3 zenith;
+      void main(){
+        vec3 d=normalize(vDirection);
+
+        vec3 col=mix(horizon,zenith,smoothstep(-.03,.8,d.y));
+        float facing=max(0.,dot(d,sunDirection));
+        col+=vec3(.39,.21,.055)*pow(facing,18.);
+        col=mix(col,vec3(1.,.89,.62),smoothstep(.9990,.9995,facing));
+        gl_FragColor=vec4(col,1.);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`
+  }));
+  scene.add(sky);
+
+  // Mountain ridges wrap the scene so orbiting never reveals a flat backdrop.
+  for (const [radius, baseHeight, color, phase] of [
+    [156, 36, palette.ridges[0], 1.5], [113, 26, palette.ridges[1], 0.4], [77, 17, palette.ridges[2], 2.1]
+  ]) {
+    const positions = [], colors = [], count = 96;
+    const peaks = Array.from({ length: count + 1 }, (_, i) => {
+      const a = i / count * Math.PI * 2;
+      return baseHeight * (0.65 + 0.22 * Math.sin(a * 5 + phase) + 0.17 * Math.sin(a * 9) + random() * 0.22);
+    });
+    peaks[count] = peaks[0];
+    for (let i = 0; i < count; i++) {
+      const a = i / count * Math.PI * 2, b = (i + 1) / count * Math.PI * 2;
+      const left = [Math.sin(a) * radius, peaks[i], Math.cos(a) * radius];
+      const right = [Math.sin(b) * radius, peaks[i + 1], Math.cos(b) * radius];
+      const middle=(a+b)/2;
+      const foot=[Math.sin(middle)*radius*.78,-8,Math.cos(middle)*radius*.78];
+      const previousFoot=[Math.sin(middle-Math.PI*2/count)*radius*.78,-8,Math.cos(middle-Math.PI*2/count)*radius*.78];
+      const lit=new THREE.Color(color).multiplyScalar(0.98+random()*.04);
+      const shade=new THREE.Color(color).multiplyScalar(0.91+random()*.04);
+      positions.push(...left,...right,...foot, ...previousFoot,...left,...foot);
+      for(let j=0;j<3;j++)colors.push(lit.r,lit.g,lit.b);
+      for(let j=0;j<3;j++)colors.push(shade.r,shade.g,shade.b);
+    }
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+    scene.add(new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, fog: false, toneMapped: false })));
+  }
 }
