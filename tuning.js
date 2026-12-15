@@ -70,15 +70,17 @@ export const EXPERIENCE = Object.freeze({
   planetDistance: 17,
   planetArrivalDistance: 6.9
 });
-export const COURSES = Object.freeze([
-  { id:'pines', name:'Pinehaven', theme:'forest', subtitle:'A golden-hour woodland', description:'Wind through the pines. Long shadows. Nine quiet reads.', color:'#e8bd78', flagColor:'#ff5b32', lat:18, lon:-32, rotation:0 },
-  { id:'reef', name:'Coral Current', theme:'underwater', subtitle:'Beneath the blue', description:'Read the seagrass beneath drifting fish and dancing light.', color:'#70e6d2', flagColor:'#ff6044', lat:-22, lon:34, rotation:.35 },
-  { id:'arctic', name:'Aurora Reach', theme:'arctic', subtitle:'At the edge of the world', description:'Glacial greens, falling snow, and a sky that never stands still.', color:'#b5c5ff', flagColor:'#ffbb48', lat:62, lon:8, rotation:-.3 }
-]);
+
+// Design in course coordinates. From the opening view, +x is right and
+// -z runs toward the flag. Distances and vertical relief are in metres.
 const bump=(x,z,amplitude,wx,wz)=>({x,z,amplitude,wx,wz});
-// Nine authored landforms, not merely nine pin positions. Later holes combine
-// changes in elevation, ridges, saddles, and opposing breaks.
-export const HOLES = Object.freeze([
+// A channel follows a sinusoidal centre line. Positive relief forms a bank.
+const channel=(x,relief,width,bend,frequency,phase=0)=>({x,relief,width,bend,frequency,phase});
+// A shelf rises toward -z. Skew shifts the crossing along z as x changes.
+const shelf=(z,rise,width,skew=0)=>({z,rise,width,skew});
+
+// Pinehaven keeps the original round of increasingly long woodland reads.
+const pinehaven = Object.freeze([
   {name:'First light',read:'One gentle side slope.',start:{x:0,z:3},cup:{x:0,z:-2.5},slope:.025,slopeZ:0,bumps:[],wave:0,saddle:0,grainAngle:-2.8},
   {name:'The other side',read:'A reverse break around a soft shoulder.',start:{x:.6,z:3.3},cup:{x:-.6,z:-3},slope:-.033,slopeZ:0,bumps:[bump(-2,0,.13,2.4,3.2)],wave:0,saddle:0,grainAngle:2.7},
   {name:'A little climb',read:'Uphill pace meets a cross slope.',start:{x:-.4,z:3.5},cup:{x:.5,z:-3.2},slope:.027,slopeZ:-.025,bumps:[bump(2,-1,.17,2.4,2.5)],wave:.004,saddle:0,grainAngle:-2.5},
@@ -89,10 +91,135 @@ export const HOLES = Object.freeze([
   {name:'The long way',read:'An S-shaped read through opposing contours.',start:{x:.7,z:4.5},cup:{x:-.6,z:-4.1},slope:-.012,slopeZ:.008,bumps:[bump(1,1,.27,2,1.8),bump(-1.2,-1.7,-.18,2.1,1.8)],wave:.030,saddle:.0045,grainAngle:2.8},
   {name:'The final read',read:'A crest, a hollow, and a turning finish.',start:{x:-.6,z:4.7},cup:{x:.7,z:-4.3},slope:.012,slopeZ:-.012,bumps:[bump(-1.2,1.3,.28,1.9,1.7),bump(1,-.7,-.19,2,1.6),bump(-.8,-2.9,.14,1.8,1.7)],wave:.036,saddle:.005,grainAngle:-2.6}
 ]);
+
+// Coral Current alternates quick drifters and long crossings. One meandering
+// bank can change the direction of the break more than once on a single line.
+const coralCurrent = Object.freeze([
+  {
+    name:'Lagoon drift', read:'A short downhill putt along the edge of a channel.',
+    start:{x:-.5,z:2.1}, cup:{x:-.12,z:-2.35}, grainAngle:.64,
+    slope:-.011, slopeZ:.009, channel:channel(1.55,-.052,1.5,.49,.68)
+  },
+  {
+    name:'Fan garden', read:'Cross the sandbar toward a pin on the far side.',
+    start:{x:1.65,z:2.5}, cup:{x:-1.3,z:-2.6}, grainAngle:-1.88,
+    slope:.017, slopeZ:-.012, channel:channel(1.92,.102,1.69,.54,.76,-.7)
+  },
+  {
+    name:'Anemone bowl', read:'The ball dips into a hollow before the last climb.',
+    start:{x:-2.35,z:2.26}, cup:{x:.92,z:-1.84}, grainAngle:2.89,
+    slope:-.017, slopeZ:-.018, bumps:[bump(.27,.54,-.128,1.86,1.35)]
+  },
+  {
+    name:'Turtle crossing', read:'A long diagonal with a curling bank near the cup.',
+    start:{x:2.35,z:3.15}, cup:{x:-2.05,z:-3.14}, grainAngle:-.34,
+    slope:.008, slopeZ:.002, channel:channel(-1.32,-.146,1.68,1.11,.71,.35),
+    bumps:[bump(1.3,1.95,.09,2.35,1.65)]
+  },
+  {
+    name:'The narrows', read:'Two coral heads leave a narrow trough between them.',
+    start:{x:-1.72,z:3.26}, cup:{x:-.65,z:-2.54}, grainAngle:1.51,
+    slope:.012, slopeZ:.004, saddle:-.002,
+    bumps:[bump(-2.6,1.22,.21,1.38,1.66),bump(1.45,-1.12,.157,1.4,1.53)]
+  },
+  {
+    name:'Ebb tide', read:'Follow the bend uphill, then ease over the lip.',
+    start:{x:.78,z:3.65}, cup:{x:1.79,z:-3.36}, grainAngle:2.42,
+    slope:-.01, slopeZ:-.012, channel:channel(.55,-.18,1.55,1.35,.86,.75),
+    bumps:[bump(.96,-1.12,.126,2.43,1.16)]
+  },
+  {
+    name:'Manta pass', read:'A sweeping cross-green putt over an off-centre crest.',
+    start:{x:-3.9,z:2.56}, cup:{x:3.12,z:-2.22}, grainAngle:.18,
+    slope:.019, slopeZ:.025, channel:channel(-.17,.205,1.65,1.24,.74,-.82),
+    bumps:[bump(1.4,-2.64,-.11,1.74,1.63)]
+  },
+  {
+    name:'Riptide', read:'The slope turns sharply as the channel winds back.',
+    start:{x:2.48,z:3.85}, cup:{x:1.84,z:-3.65}, grainAngle:-2.24,
+    slope:-.012, slopeZ:.012, saddle:.003, channel:channel(1.77,-.193,1.43,1.22,.79,-.1),
+    bumps:[bump(3.25,.52,.14,1.73,1.43)]
+  },
+  {
+    name:'Beyond the arch', read:'Ride the winding bank past a hollow and onto the far rise.',
+    start:{x:2.65,z:4.19}, cup:{x:-1.68,z:-4.14}, grainAngle:-1.04,
+    slope:.013, slopeZ:-.009, channel:channel(.07,.223,1.54,1.72,.87,1.95),
+    bumps:[bump(1.55,2.38,-.15,1.67,1.6),bump(-1.9,-3.58,.134,1.75,1.71)]
+  }
+]);
+
+// Aurora Reach is about pace across shelves. Some are tilted across the
+// intended line, so a different angle also changes where the climb begins.
+const auroraReach = Object.freeze([
+  {
+    name:'First ascent', read:'Climb one broad step on a gentle side slope.',
+    start:{x:.46,z:3.1}, cup:{x:-.35,z:-3.1}, grainAngle:-2.72,
+    slope:.023, slopeZ:-.006, shelves:[shelf(.36,.204,1.46,-.1)]
+  },
+  {
+    name:'Snowmelt', read:'A short descent with a quick finish below the ledge.',
+    start:{x:-.93,z:1.75}, cup:{x:.59,z:-1.98}, grainAngle:.48,
+    slope:-.021, slopeZ:.01, shelves:[shelf(.1,-.156,1.22,.19)]
+  },
+  {
+    name:'Blue traverse', read:'Cut across an angled shelf to the high corner.',
+    start:{x:2.4,z:2.75}, cup:{x:-2.08,z:-2.58}, grainAngle:-1,
+    slope:-.005, slopeZ:-.009, shelves:[shelf(-.21,.236,1.16,-.15)]
+  },
+  {
+    name:'Glacier run', read:'Two long drops lead to a level landing.',
+    start:{x:-1.36,z:4.32}, cup:{x:-.78,z:-3.73}, grainAngle:2.51,
+    slope:.012, slopeZ:.003, shelves:[shelf(2.22,-.19,1.35,-.54),shelf(-1.1,-.161,1.04,-.3)]
+  },
+  {
+    name:'False summit', read:'The crest hides a short dip before the flag.',
+    start:{x:1.34,z:2.48}, cup:{x:2.38,z:-2.13}, grainAngle:-1.79,
+    slope:-.029, slopeZ:-.013, shelves:[shelf(.84,.235,.96,.14),shelf(-.92,-.19,.9,-.09)],
+    bumps:[bump(2.94,-1.21,-.075,1.6,1.32)]
+  },
+  {
+    name:'Wind gap', read:'Drop into a pass and climb the opposite wall.',
+    start:{x:-3.1,z:2.35}, cup:{x:2.2,z:-2.68}, grainAngle:2.28,
+    slope:.021, slopeZ:-.005, shelves:[shelf(1.35,-.208,1.07,.43),shelf(-1.27,.256,1.21,.23)],
+    bumps:[bump(-1.7,-1.05,.118,1.52,2.1)]
+  },
+  {
+    name:'Split ice', read:'A diagonal step feeds a hollow beside the pin.',
+    start:{x:3.43,z:2.54}, cup:{x:-2.28,z:-3.13}, grainAngle:-2.32,
+    slope:.012, slopeZ:.009, saddle:-.004, shelves:[shelf(.82,-.261,1.19,-.91)],
+    bumps:[bump(-.7,-2.48,-.181,1.68,1.53),bump(-2.94,.46,.18,1.9,1.54)]
+  },
+  {
+    name:'Stairway north', read:'Two tilted climbs turn the ball in opposite directions.',
+    start:{x:-1.58,z:4.65}, cup:{x:-.07,z:-4.53}, grainAngle:.38,
+    slope:-.013, slopeZ:-.004, shelves:[shelf(2.32,.224,1.16,.84),shelf(-1.98,.212,1.05,-.87)],
+    bumps:[bump(.4,-.14,.121,1.77,1.96)]
+  },
+  {
+    name:'Polar night', read:'Three terraces and a final shoulder guard the last cup.',
+    start:{x:-2.22,z:4.28}, cup:{x:2.34,z:-4.42}, grainAngle:1.8,
+    slope:-.008, slopeZ:.006, saddle:.003,
+    shelves:[shelf(2.51,.25,1.17,.68),shelf(.11,-.24,.95,-.57),shelf(-2.65,.177,1.08,.52)],
+    bumps:[bump(-.75,1.1,-.11,1.56,1.51),bump(3.17,-3.35,.147,1.6,1.42)]
+  }
+]);
+
+export const COURSES = Object.freeze([
+  { id:'pines', name:'Pinehaven', theme:'forest', holes:pinehaven, layoutVersion:1,
+    subtitle:'A golden-hour woodland', description:'Read rolling hills, broad ridges and double breaks among the pines.',
+    color:'#e8bd78', flagColor:'#ff5b32', lat:18, lon:-32, rotation:0 },
+  { id:'reef', name:'Coral Current', theme:'underwater', holes:coralCurrent, layoutVersion:2,
+    subtitle:'Beneath the blue', description:'Trace winding channels and cross the banks between coral gardens.',
+    color:'#70e6d2', flagColor:'#ff6044', lat:-22, lon:34, rotation:.35 },
+  { id:'arctic', name:'Aurora Reach', theme:'arctic', holes:auroraReach, layoutVersion:2,
+    subtitle:'At the edge of the world', description:'Judge the pace over glacial terraces, steep climbs and quick descents.',
+    color:'#b5c5ff', flagColor:'#ffbb48', lat:62, lon:8, rotation:-.3 }
+]);
+
 export function courseHole(courseId,index) {
   const course=COURSES.find(c=>c.id===courseId);
-  if(!course || !Number.isInteger(index) || index<0 || index>=9) throw new RangeError('Unknown course or hole');
-  const hole=HOLES[index],r=course.rotation,c=Math.cos(r),s=Math.sin(r);
+  if(!course || !Number.isInteger(index) || index<0 || index>=course.holes.length) throw new RangeError('Unknown course or hole');
+  const hole=course.holes[index],r=course.rotation,c=Math.cos(r),s=Math.sin(r);
   const rotate=p=>({x:p.x*c-p.z*s,z:p.x*s+p.z*c});
   return {...hole,start:rotate(hole.start),cup:rotate(hole.cup),rotation:r,grainAngle:hole.grainAngle+r,shoulderRise:0,courseId,index,difficulty:index+1,par:index<6?2:3};
 }

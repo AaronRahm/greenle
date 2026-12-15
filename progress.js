@@ -1,18 +1,19 @@
-import { COURSES, HOLES, TUNING as T } from './tuning.js';
+import { COURSES, courseHole, TUNING as T } from './tuning.js';
 
 // Separate keys let a course be saved without rewriting the other two rounds.
 const prefix = 'greenle:course-play:v1:';
 const lastCourseKey = prefix + 'last-course';
 const positive = n => Number.isSafeInteger(n) && n > 0;
 
-function restoreSession(id, data) {
+function restoreSession(course, data) {
+  const {id,holes,layoutVersion}=course;
   const { round, ball, strokes, angle } = data ?? {};
   if (round?.courseId !== id || !ball || !Number.isFinite(angle) ||
       !Number.isSafeInteger(strokes) || strokes < 0) return null;
 
   const { holeIndex, scores } = round;
-  if (!Number.isInteger(holeIndex) || holeIndex < 0 || holeIndex >= HOLES.length ||
-      !Array.isArray(scores) || scores.length !== HOLES.length) return null;
+  if (!Number.isInteger(holeIndex) || holeIndex < 0 || holeIndex >= holes.length ||
+      !Array.isArray(scores) || scores.length !== holes.length) return null;
   if (!scores.every((score, i) => {
     if (i < holeIndex) return positive(score);
     if (i === holeIndex && ball.holed) return positive(score) && score === strokes;
@@ -28,11 +29,22 @@ function restoreSession(id, data) {
 
   // Only a struck ball can resume moving. Never re-arm a backswing or replay
   // the cup animation for an already recorded score.
-  return {
+  const session = {
     round: { courseId: id, holeIndex, scores }, strokes, angle,
     ball: { x, z, vx, vz, rolling, holed, travel, rollTime, cupEntry: null },
     phase: holed ? 'holed' : rolling ? 'rolling' : 'aim'
   };
+  // Saves made before course-specific layouts have no version. Keep scores
+  // and struck balls, but place an unplayed ball or a sunk ball on its new mark.
+  if ((data.layoutVersion ?? 1) !== layoutVersion) {
+    const {start,cup}=courseHole(id,holeIndex);
+    if(holed) Object.assign(session.ball,cup);
+    else if(!strokes) Object.assign(session.ball,start);
+    const from=holed ? start : session.ball;
+    session.angle=Math.atan2(cup.x-from.x,from.z-cup.z);
+    session.layoutChanged=true;
+  }
+  return session;
 }
 
 export function loadProgress(storage) {
@@ -40,11 +52,12 @@ export function loadProgress(storage) {
   let lastCourseId = COURSES[0].id;
   try {
     storage ??= globalThis.localStorage;
-    for (const { id } of COURSES) {
+    for (const course of COURSES) {
+      const {id}=course;
       const raw = storage.getItem(prefix + id);
       if (!raw) continue;
       try {
-        const session = restoreSession(id, JSON.parse(raw));
+        const session = restoreSession(course, JSON.parse(raw));
         if (session) sessions.set(id, session);
       } catch {
         // A damaged record must not prevent loading other courses.
@@ -61,7 +74,8 @@ export function loadProgress(storage) {
 export function saveProgress({ round, ball, strokes, angle }, storage) {
   try {
     storage ??= globalThis.localStorage;
-    storage.setItem(prefix + round.courseId, JSON.stringify({ round, ball, strokes, angle }));
+    const {layoutVersion}=COURSES.find(c=>c.id===round.courseId);
+    storage.setItem(prefix + round.courseId, JSON.stringify({ layoutVersion, round, ball, strokes, angle }));
     storage.setItem(lastCourseKey, round.courseId);
     return true;
   } catch {

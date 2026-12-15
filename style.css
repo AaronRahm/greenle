@@ -97,6 +97,8 @@ input { cursor: pointer; }
 .scorecard strong {font-size:13px;font-weight:400;}
 .scorecard .current {border-color:#eed29a6b;background:#ecd6ab17;}
 #scoreTotal {font-size:12px;color:#e8d6b3;}
+#scoreHole {font-size:13px;color:#f4d7a6;margin:0;}
+#scoreRead {font-size:12px;line-height:1.5;color:#d6e0d9;margin:5px 0 0;}
 .score-panel .help-note {font-size:10px;line-height:1.6;color:#bbc8bc;}
 .hole-intro {position:absolute;top:29%;left:50%;transform:translateX(-50%);text-align:center;pointer-events:none;text-shadow:0 2px 20px #122d2b;opacity:0;transition:opacity .7s;z-index:1;}
 .hole-intro.show {opacity:1;}

@@ -210,6 +210,8 @@ function totalStrokesLabel(card,currentStrokes) {
 }
 function updateScorecard() {
   $('scoreCourse').textContent=currentCourse.name;$('scorecard').innerHTML=scoreMarkup();
+  $('scoreHole').textContent=`Hole ${round.holeIndex+1} · ${H.name} · Par ${H.par}`;
+  $('scoreRead').textContent=H.read;
   const completed=round.scores.filter(x=>x!==null).length;
   $('scoreTotal').textContent=`${totalStrokesLabel(round,strokes)} · ${completed} of 9 holes complete`;
 }
@@ -280,7 +282,8 @@ function loadCourse(id) {
   message(phase==='holed'?'A well-judged finish.':phase==='rolling'?'Let it roll.':'Read the slope. Trust the pace.');
   if(phase==='holed')showResult();
   updateScorecard();
-  if(!saved)showHoleIntro();else{introTime=0;$('holeIntro').classList.remove('show');}
+  if(!saved || (saved.layoutChanged && !strokes))showHoleIntro();
+  else{introTime=0;$('holeIntro').classList.remove('show');}
 }
 function enterCourse(id) {
   if(mode!=='planet')return;

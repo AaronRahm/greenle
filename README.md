@@ -14,7 +14,7 @@ Open **http://127.0.0.1:4173/** in a desktop browser. Keep the terminal running;
 
 ## Play a round
 
-Start at Pinehaven. Read the terrain and its lighting, aim uphill as needed, and judge your pace. Every hole changes the actual surface, starting lie, pin, and grain. Early holes introduce a single break; later holes combine inclines, ridges, saddles, hollows, and opposing breaks. A missed putt can be played again from where it stops.
+Each course has nine distinct greens. Pinehaven starts with a gentle side slope and builds to rolling ridges and hollows. Coral Current winds through channels and across banks. Aurora Reach tests pace on raised shelves and steep descents. Open the scorecard to revisit the current hole's name, par and reading hint. A missed putt can be played again from where it stops.
 
 A successful ball rolls into the cup, then a small burst of confetti rises from the opening. The result waits another 1.2 seconds before appearing. Choose **Next hole** or press **N**. The ninth result shows the complete scorecard and offers a new round. Par is 21.
 
@@ -53,7 +53,7 @@ The grass texture, grain arrows, and resistance use the same direction. With the
 
 ## Tuning and code
 
-**`tuning.js` is the central tuning file.** `TUNING` contains friction, aim, power, cup, camera, and visual settings. `EXPERIENCE` sets celebration and globe timing. `HOLES` contains the nine authored landforms; `COURSES` selects themes and their orientations. Course layouts share those authored stages, rotated for each environment.
+**`tuning.js` is the central tuning file.** `TUNING` contains friction, aim, power, cup, camera, and visual settings. `EXPERIENCE` sets celebration and globe timing. Each entry in `COURSES` links to its own nine holes. `courseHole()` places the selected layout in the world. Terrain heights, contour lines and rolling slopes all use the same landforms.
 
 Camera drag and zoom feel use `cameraOrbitSensitivity`, `cameraTiltSensitivity`, and `cameraZoomSensitivity`; `cameraMinDistance` and `cameraMaxDistance` bound the zoom. Camera zoom is saved with each course session. H and Reset restore the default distance.
 

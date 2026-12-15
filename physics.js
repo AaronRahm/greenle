@@ -8,6 +8,25 @@ function landform(x,z) {
   let gx=H.slope+H.saddle*lz+H.wave*Math.sin(lz*.8);
   let gz=H.slopeZ+H.saddle*lx+H.wave*lx*.8*Math.cos(lz*.8);
   for(const b of H.bumps){const dx=lx-b.x,dz=lz-b.z,v=b.amplitude*Math.exp(-.5*((dx/b.wx)**2+(dz/b.wz)**2));y+=v;gx-=v*dx/(b.wx*b.wx);gz-=v*dz/(b.wz*b.wz);}
+  // Use the same profile and its exact derivatives for the mesh, contours
+  // and roll. A channel bends along z, so its centre also affects the grade.
+  if(H.channel) {
+    const {x:centre,relief,width,bend,frequency,phase}=H.channel;
+    const a=frequency*lz+phase, offset=lx-centre-bend*Math.sin(a);
+    const lift=relief*Math.exp(-.5*(offset/width)**2);
+    const across=-lift*offset/(width*width);
+    y+=lift;
+    gx+=across;
+    gz-=across*bend*frequency*Math.cos(a);
+  }
+  if(H.shelves) for(const {z:edge,rise,width,skew} of H.shelves) {
+    // A smooth step has level landings and a continuous slope at both ends.
+    const t=Math.tanh((edge+skew*lx-lz)/width);
+    const grade=.5*rise*(1-t*t)/width;
+    y+=.5*rise*t;
+    gx+=grade*skew;
+    gz-=grade;
+  }
   return {y,x:c*gx-s*gz,z:s*gx+c*gz};
 }
 export function height(x,z) {

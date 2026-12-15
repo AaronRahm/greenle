@@ -203,4 +203,9 @@ okay now we need to look at making the coral current and aurora reach environmen
 okay now lets do the same for pinehaven. make the forest more visually interesting and complex while keeping that firewatch inspired style.
 
 
+===== prompts/019-unique-course-holes.txt =====
+
+okay now lets make it so that each course has its own unique set of 9 holes. right now it feels like i'm playing the same 9 holes just in different environments.
+
+
 ===== END OF PROMPT RECORD =====

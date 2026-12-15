@@ -54,6 +54,49 @@ saveProgress({ round: newRound('arctic'), ball: newBall(), strokes: 0, angle: 0 
 assert.equal(roundTotal(read('arctic').round), 0);
 assert.deepEqual(read('reef').ball, reef.ball);
 
+// Earlier releases used Pinehaven's nine layouts for every environment.
+// Keep the card and the live lie when those saves meet a redesigned hole.
+for (const id of ['reef','arctic']) {
+  const card = newRound(id);
+  recordHole(card, 2);
+  nextHole(card);
+  const hole = courseHole(id, card.holeIndex);
+  const original = courseHole('pines', card.holeIndex);
+  const c=Math.cos(hole.rotation), s=Math.sin(hole.rotation);
+  const rotate=({x,z})=>({x:x*c-z*s,z:x*s+z*c});
+  setHole({...original, start:rotate(original.start), cup:rotate(original.cup), rotation:hole.rotation});
+  const old = { round:card, ball:newBall(), angle:hole.rotation, strokes:0 };
+  const legacy = { getItem:key=>key.endsWith(':'+id) ? JSON.stringify(old) : null };
+  const restore = ()=>loadProgress(legacy).sessions.get(id);
+  const fresh = restore();
+  assert.deepEqual(fresh.round,card);
+  assert.equal(fresh.ball.x,hole.start.x);
+  assert.equal(fresh.ball.z,hole.start.z);
+  assert.equal(fresh.angle,Math.atan2(hole.cup.x-hole.start.x,hole.start.z-hole.cup.z));
+  old.strokes=1;
+  old.ball.x=.45;
+  old.ball.z=1.6;
+  const active=restore();
+  assert.equal(active.strokes,1);
+  assert.deepEqual(active.ball,old.ball);
+  assert.equal(active.angle,Math.atan2(hole.cup.x-old.ball.x,old.ball.z-hole.cup.z));
+  const inMotion = { ...old.ball, rolling:true, vx:.25, vz:-1 };
+  old.ball=inMotion;
+  assert.deepEqual(restore().ball,inMotion);
+  recordHole(card,1);
+  old.ball={ ...newBall(), ...rotate(original.cup), holed:true };
+  const finished=restore();
+  assert.equal(finished.phase,'holed');
+  assert.deepEqual(finished.round,card);
+  assert.equal(finished.ball.x,hole.cup.x);
+  assert.equal(finished.ball.z,hole.cup.z);
+  // A current save keeps the player's actual selected angle on reload.
+  const current={...active,angle:.73};
+  saveProgress(current,storage);
+  assert.equal(read(id).angle,current.angle);
+  assert.deepEqual(read(id).ball,current.ball);
+}
+
 // Treat malformed or impossible saves as missing, without losing other rounds.
 const reefKey = [...entries.keys()].find(key => key.endsWith(':reef'));
 for (const bad of ['{', 'null', JSON.stringify({ ...reef, ball: { ...reef.ball, x: 800 } }),
@@ -65,4 +108,4 @@ for (const bad of ['{', 'null', JSON.stringify({ ...reef, ball: { ...reef.ball, 
 const denied = () => { throw Error('Storage unavailable'); };
 assert.equal(loadProgress({ getItem: denied }).available, false);
 assert.equal(saveProgress(reef, { setItem: denied }), false);
-console.log('PASS: independent course saves, exact roll resumption, scores, round restart and invalid or blocked storage.');
+console.log('PASS: legacy layout migration, independent saves, exact roll resumption, scores, restart and invalid or blocked storage.');
