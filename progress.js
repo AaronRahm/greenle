@@ -1,9 +1,31 @@
 import { COURSES, courseHole, TUNING as T } from './tuning.js';
+import { roundComplete, roundTotal } from './round.js';
 
 // Separate keys let a course be saved without rewriting the other two rounds.
 const prefix = 'greenle:course-play:v1:';
 const lastCourseKey = prefix + 'last-course';
 const positive = n => Number.isSafeInteger(n) && n > 0;
+
+// Each course record outlives the active round. Also recognize a complete
+// scorecard saved before records existed, before a replay can replace it.
+function syncBest(course, session, bests, storage) {
+  const {id,holes}=course;
+  const {round,ball,strokes}=session??{};
+  if (ball?.holed && round?.courseId===id && round.holeIndex===holes.length-1 &&
+      round.scores.length===holes.length && round.scores[round.holeIndex]===strokes &&
+      roundComplete(round)) {
+    const total=roundTotal(round);
+    if (positive(total)) bests.set(id,Math.min(total,bests.get(id)??Infinity));
+  }
+  const key=prefix+id+':best';
+  storage ??= globalThis.localStorage;
+  const saved=Number(storage.getItem(key));
+  if (positive(saved) && saved>=holes.length && saved<=(bests.get(id)??Infinity)) {
+    bests.set(id,saved);
+  } else if (bests.has(id)) {
+    storage.setItem(key,String(bests.get(id)));
+  }
+}
 
 export function restoreLie(data) {
   const { ball, strokes, angle } = data ?? {};
@@ -53,33 +75,38 @@ function restoreSession(course, data) {
 }
 
 export function loadProgress(storage) {
-  const sessions = new Map();
+  const sessions = new Map(), bests = new Map();
+  let available=true;
   let lastCourseId = COURSES[0].id;
   try {
     storage ??= globalThis.localStorage;
     for (const course of COURSES) {
       const {id}=course;
       const raw = storage.getItem(prefix + id);
-      if (!raw) continue;
       try {
         const session = restoreSession(course, JSON.parse(raw));
         if (session) sessions.set(id, session);
       } catch {
         // A damaged record must not prevent loading other courses.
       }
+      try { syncBest(course,sessions.get(id),bests,storage); }
+      catch { available=false; }
     }
     const last = storage.getItem(lastCourseKey);
     if (sessions.has(last)) lastCourseId = last;
   } catch {
-    return { sessions, lastCourseId, available: false };
+    available=false;
   }
-  return { sessions, lastCourseId, available: true };
+  return { sessions, bests, lastCourseId, available };
 }
 
-export function saveProgress({ round, ball, strokes, angle }, storage) {
+export function saveProgress(session, storage, bests=new Map()) {
+  const {round, ball, strokes, angle}=session;
   try {
+    const course=COURSES.find(c=>c.id===round.courseId);
+    syncBest(course,session,bests,storage);
     storage ??= globalThis.localStorage;
-    const {layoutVersion}=COURSES.find(c=>c.id===round.courseId);
+    const {layoutVersion}=course;
     storage.setItem(prefix + round.courseId, JSON.stringify({ layoutVersion, round, ball, strokes, angle }));
     storage.setItem(lastCourseKey, round.courseId);
     return true;

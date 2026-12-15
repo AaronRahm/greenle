@@ -11,6 +11,7 @@ const storage = {
 };
 const read = id => loadProgress(storage).sessions.get(id);
 assert.equal(loadProgress(storage).sessions.size, 0);
+assert.equal(loadProgress(storage).bests.size, 0);
 
 // Interrupt a real moving putt. It must finish exactly as it would uninterrupted.
 setHole(courseHole('pines', 0));
@@ -49,9 +50,11 @@ const cup = courseHole('arctic', 8).cup;
 saveProgress({ round: arctic, ball: { ...newBall(), ...cup, holed: true }, strokes: 2, angle: 0 }, storage);
 assert.ok(roundComplete(read('arctic').round));
 assert.equal(roundTotal(read('arctic').round), 18);
+assert.equal(loadProgress(storage).bests.get('arctic'),18);
 setHole(courseHole('arctic', 0));
 saveProgress({ round: newRound('arctic'), ball: newBall(), strokes: 0, angle: 0 }, storage);
 assert.equal(roundTotal(read('arctic').round), 0);
+assert.equal(loadProgress(storage).bests.get('arctic'),18);
 assert.deepEqual(read('reef').ball, reef.ball);
 
 // Earlier releases used Pinehaven's nine layouts for every environment.
@@ -109,3 +112,36 @@ const denied = () => { throw Error('Storage unavailable'); };
 assert.equal(loadProgress({ getItem: denied }).available, false);
 assert.equal(saveProgress(reef, { setItem: denied }), false);
 console.log('PASS: legacy layout migration, independent saves, exact roll resumption, scores, restart and invalid or blocked storage.');
+
+// Records belong to a finished course even after its live session is replaced.
+function finish(id,strokes) {
+  const round=newRound(id);
+  do { recordHole(round,strokes); } while(nextHole(round));
+  const hole=courseHole(id,8);
+  return {round,ball:{...newBall(),...hole.cup,holed:true},strokes,angle:0};
+}
+const ninth=finish('pines',2);
+ninth.round.scores[8]=null;
+ninth.ball.holed=false;
+saveProgress(ninth,storage);
+assert.equal(loadProgress(storage).bests.has('pines'),false);
+const records=loadProgress(storage).bests;
+saveProgress(finish('pines',2),storage,records);
+assert.equal(records.get('pines'),18);
+saveProgress(finish('pines',3),storage);
+assert.equal(loadProgress(storage).bests.get('pines'),18);
+saveProgress(finish('pines',1),storage);
+saveProgress(finish('pines',2),storage,records);
+assert.equal(records.get('pines'),9,'An older tab must respect a lower record');
+saveProgress(finish('reef',3),storage);
+assert.deepEqual(Object.fromEntries(loadProgress(storage).bests),{pines:9,reef:27,arctic:18});
+entries.delete('greenle:course-play:v1:reef:best');
+assert.equal(loadProgress(storage).bests.get('reef'),27,'Recover a pre-record completed round');
+entries.set('greenle:course-play:v1:reef','invalid');
+assert.equal(loadProgress(storage).bests.get('reef'),27,'The record survives a damaged active save');
+entries.set('greenle:course-play:v1:reef:best','8');
+assert.equal(loadProgress(storage).bests.has('reef'),false,'Reject impossible totals');
+const memory=new Map();
+assert.equal(saveProgress(finish('reef',2),{getItem:denied},memory),false);
+assert.equal(memory.get('reef'),18);
+console.log('PASS: independent nine-hole bests, improved and higher totals, old saves, new rounds and blocked storage.');

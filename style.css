@@ -127,6 +127,11 @@ input { cursor: pointer; }
 .course-card strong {display:block;font:19px Georgia;margin:5px 0 8px;}
 .course-card small {font-size:9px;color:#bbced1;letter-spacing:.3px;}
 .course-card .eyebrow {color:var(--course-color);font-size:7px;letter-spacing:1.4px;}
+.course-best {display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:9px;padding-top:8px;border-top:1px solid #c9e5e32b;font-size:10px;color:#d9e5e3;}
+.course-best svg,.course-best b {color:var(--course-color);}
+.course-best b {margin-left:auto;font-variant-numeric:tabular-nums;}
+@media(max-height:680px){.course-best {margin-top:5px;padding-top:4px;}}
+@media(max-width:565px){.course-best svg {display:none;}.course-best b {margin-left:0;}}
 .course-selection {display:flex;align-items:center;justify-content:space-between;gap:20px;padding:17px 4px 9px;}
 .course-selection p {margin:7px 0;font-size:11px;color:#afc8ca;line-height:1.5;}
 .course-selection button {pointer-events:auto;}

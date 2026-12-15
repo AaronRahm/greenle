@@ -235,4 +235,9 @@ okay i only have 45 minutes left before i need to send it to my professor. so fo
 okay let's do revision 8. make it so that the game remembers your controls, sound, contours, grass grain and animation settings even after you close it.
 
 
+===== prompts/023-free-play-personal-bests.txt =====
+
+okay let's do revision 9. make it so that the game remembers your personal best score for each 9 hole course in free play and displays it on the course cards in the globe menu.
+
+
 ===== END OF PROMPT RECORD =====

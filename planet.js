@@ -114,7 +114,7 @@ export function createPlanet(markerHost,onSelect) {
   const point=new THREE.Vector3(),normal=new THREE.Vector3(),towardCamera=new THREE.Vector3();
   function resize(w,h){
     // Reserve the card tray below the globe and the title above it on narrow screens.
-    const top=w<980?120:24,bottom=h<=650?196:264;
+    const top=w<980?120:24,bottom=h<=650?220:296;
     camera.zoom=THREE.MathUtils.clamp(Math.min(w-36,h-top-bottom)/(.61*h),.5,1);
     camera.setViewOffset(w,h,0,(bottom-top)/2,w,h);
   }

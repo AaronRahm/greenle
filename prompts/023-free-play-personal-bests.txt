@@ -1,0 +1,1 @@
+okay let's do revision 9. make it so that the game remembers your personal best score for each 9 hole course in free play and displays it on the course cards in the globe menu.

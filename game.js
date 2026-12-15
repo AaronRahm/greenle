@@ -14,7 +14,7 @@ import { stats } from './scorecard.js';
 import { createFlight } from './flight.js';
 import { cupDropPose } from './cup-animation.js';
 const $=id=>document.getElementById(id),canvas=$('view');
-const {sessions:courseSessions,lastCourseId,available}=loadProgress();
+const {sessions:courseSessions,bests:courseBests,lastCourseId,available}=loadProgress();
 const challenge=loadDaily();
 let round,currentCourse,daily,loading=true,flight=null,earnedFlag=false;
 const guide=createGuide(challenge,{play:playDaily,retry:reset,launch:startFlight,explore:togglePlanet});
@@ -269,7 +269,7 @@ function showResult() {
   $('win').hidden=false;
   $('winEyebrow').textContent=complete?'NINE GREENS. ONE GOOD WALK.':'BEAUTIFULLY READ';
   $('winTitle').textContent=complete?'Course complete.':'You made it.';
-  $('winText').textContent=complete?`${currentCourse.name} · ${roundTotal(round)} strokes · Par 21. Thanks for taking the scenic route.`:`Hole ${round.holeIndex+1} in ${strokes} ${strokes===1?'stroke':'strokes'}. ${roundTotal(round)} for the round.`;
+  $('winText').textContent=complete?`${currentCourse.name} · ${roundTotal(round)} strokes · Par 21. Personal best ${courseBests.get(currentCourse.id)} strokes.`:`Hole ${round.holeIndex+1} in ${strokes} ${strokes===1?'stroke':'strokes'}. ${roundTotal(round)} for the round.`;
   $('resultCard').innerHTML=scoreMarkup();
   $('next').innerHTML=complete?'Play a new round <span>↺</span>':'Next hole <span>→</span>';
 }
@@ -291,8 +291,20 @@ function openWeek(){
 }
 $('weekToggle').onclick=$('weekFromScore').onclick=openWeek;
 function populateCourses() {
-  $('courseCards').innerHTML=COURSES.map((c,i)=>`<button class="course-card" data-course="${c.id}" style="--course-color:${c.color}" aria-pressed="false"><span class="course-symbol">${['♧','≈','✧'][i]}</span><span class="eyebrow">${['WOODLAND','UNDERWATER','ARCTIC'][i]}</span><strong>${c.name}</strong><small>9 holes · ${c.subtitle}</small></button>`).join('');
+  $('courseCards').innerHTML=COURSES.map((c,i)=>`
+    <button class="course-card" data-course="${c.id}" style="--course-color:${c.color}" aria-pressed="false">
+      <span class="course-symbol">${['♧','≈','✧'][i]}</span>
+      <span class="eyebrow">${['WOODLAND','UNDERWATER','ARCTIC'][i]}</span>
+      <strong>${c.name}</strong><small></small>
+      <span class="course-best">
+        <svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <path d="M5 3h10v4c0 7-10 7-10 0zM5 5H2q0 5 5 5m8-5h3q0 5-5 5m-3 2v5m-4 0h8"/>
+        </svg>
+        Personal best <b></b>
+      </span>
+    </button>`).join('');
   $('courseCards').querySelectorAll('button').forEach(b=>b.onclick=()=>selectCourse(b.dataset.course));
+  updateCourseProgress();
   selectCourse(selectedCourse);
 }
 function updateCourseProgress() {
@@ -305,6 +317,8 @@ function updateCourseProgress() {
       detail=`${status} · ${totalStrokesLabel(saved.round,saved.strokes)}`;
     }
     card.querySelector('small').textContent=detail;
+    const best=courseBests.get(course.id);
+    card.querySelector('.course-best b').textContent=best?`${best} strokes`:'—';
   }
 }
 function selectCourse(id) {
@@ -328,7 +342,7 @@ function saveSession() {
   }
   const session={round,ball,angle,strokes,phase:ball.holed?'holed':phase,az,elev,targetAz,targetElev,cameraDistance,targetDistance,inspect};
   courseSessions.set(currentCourse.id,session);
-  showSaveStatus(saveProgress(session));
+  showSaveStatus(saveProgress(session,undefined,courseBests));
 }
 function playDaily() {
   challenge.welcomed=true;
