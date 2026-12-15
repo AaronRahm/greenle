@@ -1,7 +1,7 @@
 GREENLE — VERBATIM USER PROMPT RECORD
 
 Numbered source files are reproduced without rewriting their text.
-Four earlier operational/continuation messages were recovered from the
+Earlier operational and continuation messages were recovered from the
 visible conversation and inserted at their original chronological positions.
 Setup confirmations are preserved as received. Headers and separators are
 archive metadata. This record does not imply that each message earned a
@@ -171,6 +171,21 @@ i don't know. these are the original instructions my professor had given me:
 10. Ask Codex to make a shareable URL of your project hosted on openai's servers, or somewhere else shareable.
 11. Share the URL and  the GitHub with me electronically over email, as well as all of the prompts that were fed to the AI.
 12. This step is not required, but you can ask Codex to document the the code, and then you can look through it on Github or in VS-Code and try to figure out how it works.
+
+
+===== Earlier session message (not a revision cycle) =====
+
+can you run the game i want to show a friend
+
+===== Earlier session message (not a revision cycle) =====
+
+I still want to make some gameplay changes to Greenle. Wait for my next request. For each change, save my exact prompt, test the change, then commit and push it. Track progress toward the nine required revisions. We found zero qualifying revisions after the initial push, and the draft asks whether the earlier changes can count.
+
+Once I’m happy with the game, update the README and prompt archive, rerun the tests, and publish a playable link that works without signing in. Add that link to the draft alongside the GitHub repo and prompt record. Leave the email unsent.
+
+===== prompts/015-globe-design.txt =====
+
+i want to improve the design of the globe menu screen. make the earth look more visually interesting, and more complex. don't spend too much time on this
 
 
 ===== END OF PROMPT RECORD =====

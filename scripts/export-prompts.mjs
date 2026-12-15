@@ -12,7 +12,7 @@ const earlierMessages = JSON.parse(await readFile(
 const sections = [Buffer.from(
   'GREENLE — VERBATIM USER PROMPT RECORD\n\n' +
   'Numbered source files are reproduced without rewriting their text.\n' +
-  'Four earlier operational/continuation messages were recovered from the\n' +
+  'Earlier operational and continuation messages were recovered from the\n' +
   'visible conversation and inserted at their original chronological positions.\n' +
   'Setup confirmations are preserved as received. Headers and separators are\n' +
   'archive metadata. This record does not imply that each message earned a\n' +
