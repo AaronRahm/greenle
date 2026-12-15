@@ -4,7 +4,7 @@
 
 - Project: **Greenle · Course Play**, with three environments and nine holes per course.
 - Baseline: **committed, pushed and verified on December 8, 2026** as [4c46bd0](https://github.com/AaronRahm/greenle/commit/4c46bd0eab884ba053cb8ce9a3a3fbfcee4d5643), **First Git-tracked version of Greenle Course Play**. It already includes the earlier local revisions; it is not the original one-green prototype.
-- Completed post-baseline revision cycles: **2 of 9**.
+- Completed post-baseline revision cycles: **3 of 9**.
 - Required cycles: at least **9** after the baseline push, according to step 8 of the professor's original instructions, supplied verbatim in `prompts/014-professor-assignment.txt`. The supplied assignment replaces the earlier provisional ten-cycle plan; it contains no separate in-class requirement.
 - Earlier local work has **no credit toward this count** unless the professor confirms it qualifies. No earlier commits, push dates, or approvals have been reconstructed.
 - Physical trackpad playtest with contours off: **confirmed by the user on December 8, 2026**, in `prompts/011-setup-confirmations.txt`.
@@ -34,6 +34,7 @@ Count a cycle only after a user prompt produces a real project change, its relev
 | --- | --- | --- | --- | --- | --- |
 | 1 | [Globe design](prompts/015-globe-design.txt) | Added irregular islands, snowy ridges, clustered trees, shallow coastal water, drifting cloud banks and a starry sky. Fitted the planet above the menu controls. | Checked 1280 × 720 and 732 × 825 layouts, drag and spin controls, all three pins, and entry into Coral Current. No browser errors or warnings. | [a18487f](https://github.com/AaronRahm/greenle/commit/a18487f71dc682793fd8d7b8fc4b6920de6648a6) | Yes, remote main matched on December 14, 2026. |
 | 2 | [Save course progress](prompts/016-save-course-progress.txt) | Each course saves its scorecard, current hole, strokes and ball in the browser. The last course reopens automatically. The globe shows progress for each round. | All four Node suites passed. Browser checks covered refreshing during a putt, reopening a finished hole, switching courses after closing the tab, resetting a hole, and saving a Pointer putt. | [e986e7f](https://github.com/AaronRahm/greenle/commit/e986e7f6ae1570fa714646662dba21d911f9d3bb) | Yes, remote main matched on December 14, 2026. |
+| 3 | [Coral Current and Aurora Reach scenery](prompts/017-reef-and-arctic-scenery.txt) | Added coral arches, swaying kelp, manta rays, underwater light, northern lights, snow-covered firs and lit alpine cabins. Warmer flags and foreground fading keep the green visible. | All four Node suites passed. Checked geometry and unchanged green heights across all 18 updated holes. Browser checks covered putting, reset, orbit, maximum zoom, motion on and off, and returning to Pinehaven. No browser errors or warnings. | [11f28de](https://github.com/AaronRahm/greenle/commit/11f28de2dcda6705301a19bf06de1f85e0835e5d) | Yes, remote main matched on December 14, 2026. |
 
 The initial baseline, setup records and ledger-only updates are excluded from this count. Update this ledger after each verified push and wait for the user's next change prompt between cycles.
 
