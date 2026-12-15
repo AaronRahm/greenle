@@ -9,12 +9,13 @@ import { newRound, recordHole, nextHole, roundTotal, roundComplete } from './rou
 import { loadProgress, saveProgress } from './progress.js';
 import { localDay, dayLabel, newDay, loadDaily, saveDaily, recordDaily, dailyResult } from './daily.js';
 import { createGuide } from './guide.js';
+import { stats } from './scorecard.js';
 import { createFlight } from './flight.js';
 import { cupDropPose } from './cup-animation.js';
 const $=id=>document.getElementById(id),canvas=$('view');
 const {sessions:courseSessions,lastCourseId,available}=loadProgress();
 const challenge=loadDaily();
-let round,currentCourse,daily,loading=true,flight=null;
+let round,currentCourse,daily,loading=true,flight=null,earnedFlag=false;
 const guide=createGuide(challenge,{play:playDaily,retry:reset,launch:startFlight,explore:togglePlanet});
 let world,renderer,scene,camera,green,ballMesh,shadow,aim,putter,strikeArea,contact,contours,grain,grainArrows,flag,celebration;
 let mode='green',travel=null,celebrationTime=0,introTime=0,selectedCourse=lastCourseId;
@@ -50,6 +51,7 @@ function updateUI() {
   $('game').dataset.theme=currentCourse.theme;
   $('courseName').textContent=currentCourse.name;
   $('globe').disabled=!!travel||!!flight;
+  $('weekToggle').disabled=!['aim','ready'].includes(phase);
   $('game').dataset.scheme = scheme;
   $('status').dataset.phase = inspect ? 'inspect' : phase;
   $('strokes').textContent = `${strokes} ${strokes === 1 ? 'stroke' : 'strokes'}`;
@@ -101,6 +103,7 @@ function shoot() {
 function directAngle() {return Math.atan2(H.cup.x-ball.x,ball.z-H.cup.z);}
 function reset() {
   if(mode!=='green')return;
+  earnedFlag=false;
   if(daily && refreshDay())return;
   ball = newBall(); ballMesh.quaternion.identity(); setPanel(null); angle = directAngle(); power = 0; phase = 'aim'; strokes = 0;
   if(!daily)round.scores[round.holeIndex]=null;
@@ -224,10 +227,14 @@ function updateScorecard() {
   $('globe').setAttribute('aria-label',$('globe').title);
   $('rules').textContent=daily?`Daily Greenle · Finish in ${H.par} strokes or fewer. ${challenge.unlocked?'Free Play is unlocked.':'A hole in one unlocks Free Play.'}`:'Free Play · Complete nine holes in as few strokes as possible.';
   $('nextHint').hidden=daily;
+  $('weekHint').hidden=$('weekToggle').hidden=$('weekFromScore').hidden=!daily;
   $('exploreHint').textContent=challenge.unlocked?'Explore courses / return':'How to unlock Free Play';
   $('scoreHeading').textContent=daily?'DAILY GREENLE':'YOUR ROUND';
-  $('replayNote').textContent=daily?'R starts a fresh attempt. Your best score stays until midnight.':'R replays the current hole. Earlier scores stay on your card.';
+  $('replayNote').textContent=daily?'R starts a fresh attempt. Your best score stays on the weekly card.':'R replays the current hole. Earlier scores stay on your card.';
   if(daily) {
+    const streak=stats(challenge).current;
+    $('streakCount').textContent=streak;
+    $('weekToggle').setAttribute('aria-label',`Weekly scorecard · ${streak}-day streak (W)`);
     $('scoreCourse').textContent=H.name;
     $('scoreHole').textContent=`${dayLabel(challenge.day)} · Pinehaven · Target ${H.par}`;
     $('scoreRead').textContent=H.read;
@@ -245,7 +252,8 @@ function updateScorecard() {
 function showResult() {
   if(daily){
     keys.clear();clearDrag();setPanel(null);
-    guide.show(dailyResult({ball,strokes},H.par));return;
+    guide.show(dailyResult({ball,strokes},H.par),earnedFlag);
+    earnedFlag=false;return;
   }
   const complete=roundComplete(round);
   $('win').hidden=false;
@@ -266,6 +274,12 @@ function advanceHole() {
 $('next').onclick=advanceHole;
 $('scoreToggle').onclick=()=>{updateScorecard();togglePanel('score');};
 $('closeScore').onclick=()=>{setPanel(null);$('scoreToggle').focus();};
+function openWeek(){
+  if(!daily||mode!=='green'||guide.open||!['aim','ready'].includes(phase)||drag)return;
+  keys.clear();setPanel(null);
+  guide.show('weekly');
+}
+$('weekToggle').onclick=$('weekFromScore').onclick=openWeek;
 function populateCourses() {
   $('courseCards').innerHTML=COURSES.map((c,i)=>`<button class="course-card" data-course="${c.id}" style="--course-color:${c.color}" aria-pressed="false"><span class="course-symbol">${['♧','≈','✧'][i]}</span><span class="eyebrow">${['WOODLAND','UNDERWATER','ARCTIC'][i]}</span><strong>${c.name}</strong><small>9 holes · ${c.subtitle}</small></button>`).join('');
   $('courseCards').querySelectorAll('button').forEach(b=>b.onclick=()=>selectCourse(b.dataset.course));
@@ -318,7 +332,8 @@ function refreshDay(){
 }
 function loadCourse(id) {
   daily=id==='daily';
-  if(daily && challenge.day!==localDay())Object.assign(challenge,newDay(localDay()));
+  earnedFlag=false;
+  if(daily && challenge.day!==localDay())Object.assign(challenge,newDay(localDay(),challenge.history));
   currentCourse=COURSES.find(c=>c.id===(daily?'pines':id));
   const saved=daily?challenge.lie:courseSessions.get(id);
   round=daily?null:saved?.round??newRound(id);
@@ -411,7 +426,7 @@ $('planetLeft').onclick=()=>planet.spin(-.3);$('planetRight').onclick=()=>planet
 
 const shortcutActions = {
   e: togglePlanet, n: advanceHole, r: reset, i: toggleInspect, h: () => $('home').click(),
-  v: () => togglePanel('camera'), c: toggleContours, g: toggleGrain,
+  v: () => togglePanel('camera'), c: toggleContours, g: toggleGrain, w: openWeek,
   m: toggleMute, '?': () => togglePanel('help')
 };
 window.addEventListener('keydown', e => {
@@ -623,6 +638,7 @@ function frame(now) {
     if (!ball.rolling) {
       if (ball.holed) {
         phase = 'dropping';
+        earnedFlag=daily && (!challenge.best || strokes<challenge.best);
         if(!daily)recordHole(round,strokes);
         drop = {entry:ball.cupEntry,elapsed:0,sounded:false};
         keys.clear();clearDrag();message('Found the cup.');

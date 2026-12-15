@@ -1,0 +1,168 @@
+/* A pocket-sized scorecard, in the same ink colours as Pinehaven. */
+#weekToggle {
+  pointer-events:auto; display:flex; align-items:center; gap:5px; border-radius:20px;
+  color:#ffebc5; font-size:11px; padding:7px 12px; background:#163732bc;
+}
+#weekToggle:hover { background:#214939; }
+#weekToggle svg { color:#ffae5d; }
+#weekToggle strong { font-size:13px; font-variant-numeric:tabular-nums; }
+#weekToggle span { padding-left:8px; border-left:1px solid #ffedcb59; margin-left:3px; }
+#weekFromScore { margin-bottom:6px; }
+#story.weekly {
+  background:radial-gradient(ellipse,#18332342,#102c27ac);
+  backdrop-filter:blur(4px); padding:20px 0;
+}
+#story.weekly .story-copy { display:none; }
+#story.with-card {
+  gap:4vw; justify-content:space-between; padding:32px 6vw;
+  background:linear-gradient(96deg,#102d2cef 10%,#102e2bce 30%,#16332d77 55%,#122d2a25 90%);
+}
+#story.space.with-card { background:linear-gradient(96deg,#101f35fa 5%,#132b40eb 24%,#1935478a 50%,#11253838); }
+#story.with-card .story-copy { margin:auto 0; flex:1; padding:0; max-width:460px; }
+#story.with-card #storyTitle { font-size:clamp(52px,5.45vw,78px); }
+#weekCard {
+  --ink:#204b3f; --sep:#40533844; --muted:#56674e;
+  width:min(520px,calc(100vw - 30px)); position:relative; color:var(--ink);
+  background-color:#fff1ce;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='138' height='138'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.66' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath filter='url(%23n)' opacity='.13' d='M0 0h138v138H0z'/%3E%3C/svg%3E"),
+    linear-gradient(105deg,#f2d5a455,#fff9e844 51%,#efd3a646);
+  margin:auto; border-radius:13px; box-shadow:0 24px 68px #0b211f61,0 4px 0 #dec394;
+  animation:unfold .42s ease-out;
+}
+#story.with-card #weekCard { width:min(520px,45vw); margin:auto 0; }
+#story #weekCard button {
+  background:none; color:inherit; padding:0; border:0; border-radius:50%;
+  width:28px; height:28px; font:20px/1 Arial,sans-serif;
+}
+#story #weekCard button:hover { background:#25504213; }
+#story #weekCard button:focus-visible, #weekCard textarea:focus-visible { outline:2px solid var(--ink); outline-offset:2px; }
+#story #weekCard button:disabled { opacity:.32; }
+.card-landscape {
+  position:relative; aspect-ratio:520/120; border-radius:13px 13px 0 0;
+  background:url('./scorecard-art.svg') center bottom/100% auto no-repeat;
+  padding-left:5.5%; display:flex; flex-direction:column; justify-content:center;
+}
+.card-landscape span { font-size:9px; font-weight:bold; text-transform:uppercase; letter-spacing:.21em; }
+.card-landscape h2 {
+  font:normal clamp(26px,3vw,35px)/1.15 Georgia,serif; letter-spacing:-.045em;
+  margin:7px 0 12px; outline:none;
+}
+#story #weekCard #weekClose {
+  position:absolute; top:12px; right:12px; background:#fff2d7eb;
+  box-shadow:0 1px 5px #142e2636; font-size:21px;
+}
+#story #weekCard #weekClose:hover { background:white; }
+.card-sheet { padding:0 5.5%; }
+.week-line { height:51px; display:flex; align-items:center; gap:10px; font-size:13px; }
+.week-line strong { font-weight:600; }
+.card-tally { margin-left:auto; text-transform:uppercase; color:var(--muted); font-size:10px; font-weight:bold; letter-spacing:.12em; }
+#weekNav { display:flex; gap:5px; }
+#story #weekCard #weekNav button { height:25px; width:25px; border:1px solid var(--sep); }
+#weekDays { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px; list-style:none; margin:0; padding:0; }
+#weekDays li {
+  display:flex; flex-direction:column; align-items:center; position:relative; gap:6px; padding:10px 0;
+  font-size:10px; text-transform:uppercase; font-weight:600; letter-spacing:.045em;
+  color:var(--muted); border-radius:6px; font-variant-numeric:tabular-nums; white-space:nowrap;
+}
+#weekDays [aria-current] { background:#f4cd8266; box-shadow:inset 0 0 0 1px #a6743659; color:var(--ink); }
+#weekDays [aria-current] > span { font-weight:800; }
+#weekDays strong { font-size:12px; color:var(--ink); font-weight:600; }
+#weekDays .blank strong { color:#828668; font-weight:normal; }
+.green { --stamp:#217653; }
+.blue { --stamp:#256792; }
+.gold { --stamp:#b16b05; }
+.seal { width:min(84%,52px); position:relative; aspect-ratio:1; color:var(--stamp); transform:rotate(var(--tilt)); }
+.seal svg { width:100%; height:100%; display:block; }
+.blank .seal::after {
+  content:""; position:absolute; inset:8%; border:1px dashed #5b6c4f62;
+  border-radius:50%; background:radial-gradient(circle,#55694555 1px,transparent 2px);
+}
+.gold .seal { background:radial-gradient(circle,#ffdd75 0%,#ffd37c80 56%,transparent 65%); }
+.imprint .seal { animation:stamp .58s .28s both; }
+.imprint .seal::after {
+  content:""; position:absolute; border:2px dotted var(--stamp); border-radius:50%;
+  inset:1px; animation:stamp-ring .51s .51s both;
+}
+.flag-key {
+  display:flex; justify-content:center; align-items:center; gap:5%; font-size:11px; margin:16px 0 20px;
+}
+.flag-key span { display:flex; align-items:center; gap:6px; }
+.flag-key span::before {
+  content:""; width:12px; height:13px; background:var(--stamp);
+  clip-path:polygon(0 0,100% 18%,15% 51%,15% 100%,0 100%);
+}
+.card-records { display:grid; grid-template-columns:repeat(4,1fr); padding:18px 0; border-top:1px solid var(--sep); margin:0; }
+.card-records div { display:flex; flex-direction:column-reverse; align-items:center; gap:5px; }
+.card-records div+div { border-left:1px solid var(--sep); }
+.card-records dt { font-size:10px; text-transform:uppercase; font-weight:bold; letter-spacing:.1em; color:var(--muted); }
+.card-records dd { font:32px/1 Georgia,serif; margin:0; }
+.card-foot {
+  display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;
+  border-top:1px dashed #73694e77; min-height:69px; padding:14px 5.5%;
+  background:#dbb16a26; border-radius:0 0 13px 13px; font-size:13px;
+}
+.card-foot>div { flex:1; }
+#shareLabel { font-weight:600; }
+#shareStatus:not(:empty) { margin-top:4px; font-size:12px; }
+#story #weekCard .card-foot button {
+  border-radius:22px; display:flex; gap:9px; align-items:center; justify-content:center; font-size:13px;
+  color:#fff1ce; width:auto; min-width:137px; height:40px; padding:0 17px;
+  background:var(--ink); font-weight:bold;
+}
+#story #weekCard .card-foot button:hover { background:#326449; }
+#story #weekCard #previewResult {
+  width:auto; height:auto; min-width:0; padding:3px 0 0; color:var(--ink); font-size:12px;
+  text-decoration:underline; text-underline-offset:2px; background:transparent;
+}
+#story #weekCard #previewResult:hover { color:#8b491d; }
+#shareText {
+  resize:vertical; width:100%; padding:10px; border:1px solid var(--sep);
+  color:var(--ink); background:#fffae3; font:14px/1.45 Arial,sans-serif;
+}
+@keyframes unfold {
+  from { opacity:0; transform:translateY(15px) rotate(1deg); }
+  to { opacity:1; transform:none; }
+}
+@keyframes stamp {
+  0% { opacity:0; transform:rotate(-15deg) scale(2.2); }
+  38% { opacity:1; transform:rotate(var(--tilt)) scale(.85); }
+  62% { transform:rotate(var(--tilt)) scale(1.08); }
+  100% { transform:rotate(var(--tilt)) scale(1); }
+}
+@keyframes stamp-ring {
+  from { opacity:.75; transform:scale(.87); }
+  to { opacity:0; transform:scale(1.55); }
+}
+@media(max-width:1080px){
+  #story.with-card { padding:25px 4vw; gap:3vw; }
+  #story.with-card .story-copy { max-width:390px; }
+  #weekDays li { font-size:9px; letter-spacing:0; }
+}
+@media(max-width:905px){
+  #story.with-card { flex-direction:column; justify-content:flex-start; padding:14px 0 18px; gap:14px; }
+  #story.with-card .story-copy,#story.with-card #weekCard { width:min(520px,calc(100vw - 30px)); max-width:none; flex:none; margin:0 auto; }
+  #story.with-card #storyBody { max-width:none; }
+  #story.with-card #storyTitle { font-size:44px; margin:12px 0; }
+  #story.with-card .question { margin-top:12px; }
+  #story.with-card #storyExtra { margin-top:2px; }
+  #story.with-card .card-records { padding:13px 0; }
+}
+@media(max-width:650px){
+  #weekToggle span { display:none; }
+  #weekToggle { position:absolute; right:49px; top:42px; padding:3px 8px; }
+  #game[data-daily=true] .grain-read { margin-right:55px; }
+  #weekDays { gap:1px; }
+  #weekDays li { font-size:8px; }
+  .card-sheet { padding:0 4%; }
+  .card-landscape span { font-size:7px; }
+  .card-landscape h2 { font-size:6vw; }
+  .card-records dt { font-size:8px; letter-spacing:0; }
+  .flag-key { font-size:10px; gap:3%; }
+  .week-line { font-size:11px; }
+  .card-tally { font-size:9px; }
+  .card-foot { font-size:12px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  #weekCard,.imprint .seal,.imprint .seal::after { animation:none; }
+  .imprint .seal::after { display:none; }
+}

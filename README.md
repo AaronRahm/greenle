@@ -10,7 +10,7 @@ From this folder, run:
 node server.mjs
 ```
 
-Open **http://127.0.0.1:4173/** in a desktop browser. Keep the terminal running. Ctrl+C stops the server. No installation or build step is needed. Three.js and its MIT license are included locally. A static host needs `index.html`, both CSS files, `sunrise.svg`, all root JavaScript modules and `vendor/`. Use HTTP to load the modules.
+Open **http://127.0.0.1:4173/** in a desktop browser. Keep the terminal running. Ctrl+C stops the server. No installation or build step is needed. Three.js and its MIT license are included locally. A static host needs `index.html`, the root CSS, SVG and JavaScript files, and `vendor/`. Use HTTP to load the modules.
 
 ## Daily Greenle
 
@@ -19,6 +19,14 @@ New players can choose **How to play** or **I know how**. Everyone on the same l
 Short banks give you two strokes, longer crossings three and compound ridges four. Click **Target** for the reading hint, strokes left and best score. Keep putting from each new lie until you sink the ball or run out of strokes. **R** starts another attempt on the same green. Retries are unlimited and keep your best finish for that date.
 
 Sink your first stroke on any daily attempt to unlock **Free Play** in this browser. Choose **Show me around** for the tour or **Launch Free Play** to ride the rocket to the globe. Escape skips the flight. Turning off scenery animation or using reduced motion skips it automatically. Existing course scorecards are preserved and become accessible after the daily ace.
+
+### Weekly scorecard and sharing
+
+Select **Weekly card** or press **W** on the daily green to open your Monday–Sunday card. Finish on target for a green flag, under target for blue, or in one stroke for gold. Retries can upgrade a flag. Each date counts once, even if you ace it several times. Use the arrows to revisit past weeks.
+
+The card tracks your current streak, longest streak, days won and aces. A streak continues across weeks. If you won yesterday, you have until local midnight to extend it. Missing a whole day breaks the streak. Scores stay in this browser for this game address. Greenle imports the dated best score still available from the previous version.
+
+Choose **Preview text** to see the result or **Share result** to copy it. The message includes the challenge number, green, best score, any active streak, and seven colored squares in weekday order. A white square means no flag yet. An X marks a finished attempt without a win that day. The link points to the game when playing on a public HTTPS site and to the GitHub project in local previews. Paste the text wherever you want to share it.
 
 ## Free Play
 
@@ -42,6 +50,7 @@ The hole counter at the top opens the scorecard. **R resets only the current hol
 | Key | Action |
 | --- | --- |
 | R | Reset the current hole, including during a roll or celebration |
+| W | Open or close the weekly scorecard on the daily green |
 | N | Next hole after the result; new round after hole 9 |
 | E | Explore courses / return |
 | I | Toggle inspection in Pointer mode |
@@ -89,9 +98,10 @@ node tests/cup.mjs
 node tests/courses.mjs
 node tests/progress.mjs
 node tests/daily.mjs
+node tests/scorecard.mjs
 ```
 
-Or `npm test`. These cover terrain gradients, stopping, grain, determinism, speed-sensitive capture/drop, recoverable misses, all 27 course/hole combinations, scoring, the nine-hole limit, saved rounds and recovery from interrupted shots or damaged saves. The daily suite checks 365 dates for distinct, aceable greens and verifies date changes, target limits, the unlock and separate saves. `VERIFICATION.md` records browser playthroughs and what still needs hands-on checking.
+Or `npm test`. These cover terrain gradients, stopping, grain, determinism, speed-sensitive capture/drop, recoverable misses, all 27 course/hole combinations, scoring, the nine-hole limit, saved rounds and recovery from interrupted shots or damaged saves. The daily suite checks 365 dates for distinct, aceable greens and verifies date changes, target limits, the unlock and separate saves. The scorecard suite checks streaks, flag upgrades, old saves, calendar boundaries and shared results. `VERIFICATION.md` records browser playthroughs and what still needs hands-on checking.
 
 The browser checks are functional automation, separate from a physical trackpad playtest. The user confirmed physical trackpad playtesting with contours off on December 8, 2026, before the first commit.
 

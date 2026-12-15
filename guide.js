@@ -1,14 +1,30 @@
 import {dayLabel,dailyResult} from './daily.js';
+import {createScorecard} from './scorecard.js';
 
 // Native modal focus keeps keyboard strokes and camera gestures off the green.
 export function createGuide(state,{play,retry,launch,explore}) {
   const $=id=>document.getElementById(id), dialog=$('story');
+  const card=createScorecard(state);
   let completed;
   function finish(action) {
     dialog.close();
     action();
   }
-  function show(page) {
+  function show(page,earned=false) {
+    const weekly=page==='weekly';
+    const withCard=weekly||['ace','made','missed'].includes(page);
+    $('weekCard').hidden=!withCard;
+    $('weekClose').hidden=!weekly;
+    dialog.setAttribute('aria-labelledby',weekly?'weekTitle':'storyTitle');
+    dialog.setAttribute('aria-describedby',weekly?'weekDates':'storyBody');
+    if(withCard)card.show(earned);
+    if(weekly){
+      dialog.className='weekly';
+      dialog.showModal();
+      dialog.scrollTop=0;
+      $('weekTitle').focus({preventScroll:true});
+      return;
+    }
     const {hole,day,unlocked,best,launched}=state;
     const space=['ace','invite','tour'].includes(page);
     const target=`<b>${hole.par} strokes</b>`;
@@ -41,7 +57,7 @@ export function createGuide(state,{play,retry,launch,explore}) {
         title='Pick your pace<span>.</span>';
         body=`<p><b>Keys</b> &nbsp; Aim with ← →. Hold ↓ to build power, then release to strike. Press Esc to cancel.</p>
           <p><b>Pointer</b> &nbsp; Tap a line on the green, set the slider and hit Putt. Or pull back from the ball and release.</p>
-          You have ${target} today. Press <b>R</b> for a fresh try, as often as you like.`;
+          You have ${target} today. Press <b>R</b> to retry or <b>W</b> for your weekly scorecard. Meet the target each day to build a streak.`;
         actions=[['Play today’s green',()=>finish(play)],['Back',()=>show('read')]];
         break;
       case 'locked':
@@ -83,6 +99,7 @@ export function createGuide(state,{play,retry,launch,explore}) {
         break;
     }
     dialog.className=space?'space':page==='welcome'?'welcome':'';
+    dialog.classList.toggle('with-card',withCard);
     $('storyLabel').textContent=label;
     $('storyTitle').innerHTML=title;
     $('storyBody').innerHTML=body;
@@ -98,12 +115,19 @@ export function createGuide(state,{play,retry,launch,explore}) {
     dialog.scrollTop=0;
     $('storyTitle').focus({preventScroll:true});
   }
+  $('weekClose').onclick=()=>dialog.close();
   dialog.oncancel=e=>{
+    if(dialog.classList.contains('weekly'))return;
     e.preventDefault();
     if(!completed)finish(play);
   };
   dialog.onkeydown=e=>{
     if(e.ctrlKey||e.altKey||e.metaKey||e.repeat)return;
+    if(dialog.classList.contains('weekly')){
+      if(e.key.toLowerCase()==='w'){e.preventDefault();dialog.close();}
+      return;
+    }
+    if(e.target.matches('textarea'))return;
     if(e.key.toLowerCase()==='r' && completed){e.preventDefault();finish(retry);}
     if(e.key.toLowerCase()==='e' && state.unlocked && completed){
       e.preventDefault();finish(state.launched?explore:launch);
