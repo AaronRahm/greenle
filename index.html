@@ -3,14 +3,21 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Greenle · Course Play</title>
+  <title>Greenle · Daily putting &amp; Free Play</title>
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="daily.css">
 </head>
 <body>
-<main id="game">
+<div id="loading" role="status">
+  <div class="loading-title">Greenle<span>.</span>
+    <div class="runway"><i></i></div>
+    <small>PREPARING THE GREEN</small>
+  </div>
+</div>
+<main id="game" inert>
   <canvas id="view" aria-label="3D putting green"></canvas>
   <header>
-    <div class="brand"><span class="eyebrow">COURSE PLAY</span><h1>Greenle<span>•</span></h1><p id="courseName">Pinehaven</p></div>
+    <div class="brand"><span class="eyebrow" id="playMode"></span><h1>Greenle<span>•</span></h1><p id="courseName">Pinehaven</p></div>
     <div class="header-right">
       <div class="hole-info">
         <div class="score"><button id="scoreToggle" aria-label="Open scorecard" aria-expanded="false"><span id="holeNumber">01 / 09</span></button><strong id="distance">5.5 m</strong><span id="strokes">0 strokes</span></div>
@@ -20,11 +27,11 @@
     </div>
   </header>
   <aside id="scorePanel" class="panel score-panel" aria-label="Course scorecard" hidden>
-    <div class="panel-title"><span class="eyebrow">YOUR ROUND</span><button class="close" id="closeScore" aria-label="Close scorecard">×</button></div>
+    <div class="panel-title"><span class="eyebrow" id="scoreHeading">YOUR ROUND</span><button class="close" id="closeScore" aria-label="Close scorecard">×</button></div>
     <h2 id="scoreCourse">Pinehaven</h2>
     <p id="scoreHole"></p><p id="scoreRead"></p>
     <div id="scorecard" class="scorecard"></div><p id="scoreTotal"></p>
-    <p class="help-note">R replays the current hole. Earlier scores stay on your card.<br><span id="saveStatus" role="status"></span></p>
+    <p class="help-note"><span id="replayNote"></span><br><span id="saveStatus" role="status"></span></p>
   </aside>
   <div id="holeIntro" class="hole-intro"><span id="holeMeta" class="eyebrow"></span><h2 id="holeTitle"></h2><p id="holeRead"></p></div>
 
@@ -43,14 +50,15 @@
 
   <aside id="helpPanel" class="panel help" aria-label="Controls and shortcuts" hidden>
     <div class="panel-title"><span class="eyebrow">A LITTLE FIELD GUIDE</span><button class="close" id="closeHelp" aria-label="Close help">×</button></div>
+    <p id="rules"></p>
     <p><b>Keyboard</b> · ← → to aim. Hold ↓ for pace; release to putt. Esc cancels before release. Drag the green to look around; two-finger scroll to zoom.</p>
     <p><b>Pointer</b> · Pull back from the ball and release. Or tap a line, set the slider, then Putt. Use Inspect (I) before dragging to look around.</p>
     <dl class="shortcuts">
       <div><dt><kbd>R</kbd></dt><dd>Reset the hole</dd></div>
       <div><dt><kbd>I</kbd></dt><dd>Pointer: inspect / return to putting</dd></div>
       <div><dt><kbd>H</kbd></dt><dd>Camera behind the ball</dd></div>
-      <div><dt><kbd>E</kbd></dt><dd>Explore courses / return</dd></div>
-      <div><dt><kbd>N</kbd></dt><dd>Next hole after holing out</dd></div>
+      <div><dt><kbd>E</kbd></dt><dd id="exploreHint">Explore courses / return</dd></div>
+      <div id="nextHint"><dt><kbd>N</kbd></dt><dd>Next hole after holing out</dd></div>
       <div><dt><kbd>V</kbd></dt><dd>View & settings</dd></div>
       <div><dt><kbd>C</kbd> <kbd>G</kbd></dt><dd>Contours / grass grain</dd></div>
       <div><dt><kbd>M</kbd> <kbd>?</kbd></dt><dd>Mute / this guide</dd></div>
@@ -76,19 +84,42 @@
     <div id="resultCard" class="scorecard"></div><div class="result-actions"><button id="next" class="primary">Next hole <span>→</span></button><button id="again">Replay hole <kbd>R</kbd></button></div>
   </section>
   <section id="planetUI" aria-label="Choose a course" hidden>
-    <div class="planet-heading"><span class="eyebrow">A SMALL WORLD. A NEW PERSPECTIVE.</span><h2>Find your next green.</h2><p>Three places to get a little lost.</p></div>
+    <div class="planet-heading"><span class="eyebrow">GREENLE · FREE PLAY</span><h2>Find your next green.</h2><p>Three courses · 27 holes</p></div>
     <button id="returnCourse" class="planet-return">← Return to your hole <kbd>E</kbd></button>
     <div id="planetMarkers"></div>
     <div class="planet-bottom">
       <div class="planet-orbit"><button id="planetLeft" aria-label="Spin planet left">↶</button><span>Drag to spin the planet</span><button id="planetRight" aria-label="Spin planet right">↷</button></div>
       <div id="courseCards" class="course-cards"></div>
       <div class="course-selection"><div><span id="selectedSubtitle" class="eyebrow"></span><p id="selectedDescription"></p></div><button id="playCourse" class="primary">Play Pinehaven →</button></div>
-      <p class="daily-note">GREENLE · COURSE PLAY <span>Daily greens are a future adventure.</span></p>
+      <button id="playDaily" class="daily-note">Play Daily Greenle →</button>
     </div>
   </section>
   <div id="travelVeil" aria-hidden="true"></div>
+  <button id="skipFlight" hidden>Skip flight <kbd>Esc</kbd></button>
 
 </main>
+<dialog id="story" aria-labelledby="storyTitle" aria-describedby="storyBody">
+  <div class="story-copy">
+    <div class="story-banner">
+      <svg class="woodland" width="60" height="42" viewBox="0 0 60 42" fill="none" aria-hidden="true">
+        <circle cx="37" cy="17" r="10.5" fill="#f7bb6b"/>
+        <path d="M1 37q23-10 57-4M15 40q25-7 39-4" stroke="currentColor" stroke-width="1.4"/>
+        <path fill="currentColor" d="M19 1 12 16h3L8 24h5l-8 8h28l-8-8h5l-7-8h3zm-1 26v8h2v-8zM49 13l-5 10h2l-6 7h18l-6-7h2z"/>
+      </svg>
+      <svg class="orbit" width="58" height="46" viewBox="0 0 58 46" fill="none" aria-hidden="true">
+        <circle cx="28" cy="23" r="16" fill="#efab66"/>
+        <path d="M14 15q14 5 28-1M13 29q12 4 28 1" stroke="#ffcf82" stroke-width="4"/>
+        <path d="M12 23C-25 56 75 15 44 16" stroke="currentColor" stroke-width="2.5"/>
+        <path d="m48 1 1.6 5L55 8l-5.4 1.5L48 15l-2-5.5L41 8l5-2zM8 7l1 3 3 1-3 1-1 3-1-3-3-1 3-1z" fill="currentColor"/>
+      </svg>
+      <span id="storyLabel"></span>
+    </div>
+    <h2 id="storyTitle" tabindex="-1"></h2>
+    <div id="storyBody"></div>
+    <div id="storyActions"></div>
+    <button id="storyExtra" hidden></button>
+  </div>
+</dialog>
 <script type="module" src="game.js"></script>
 </body>
 </html>

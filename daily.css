@@ -1,0 +1,103 @@
+/* The painted loading scene is small enough to show before WebGL starts. */
+#loading {
+  position: fixed; inset: 0; z-index: 8; pointer-events: all;
+  background: #203d43 url('./sunrise.svg') center / cover;
+  transition: opacity .45s ease;
+}
+#loading.done { opacity: 0; pointer-events: none; }
+.loading-title {
+  position: absolute; inset: 25% 0 auto; text-align: center; color: #fff4d9;
+  font: clamp(64px,10vmin,114px)/1 Georgia,serif; letter-spacing: -.065em;
+  text-shadow: 0 4px 26px #512d2938;
+}
+.loading-title span { color: #ffbf79; }
+.loading-title small { display: block; font: 600 10px Arial,sans-serif; letter-spacing: .29em; }
+.runway { height: 1px; background: #fff1d05c; width: 185px; margin: 22px auto 17px; position: relative; }
+.runway::after { content: ""; position: absolute; width: 14px; height: 4px; background: #243e38; border-radius: 50%; right: -6px; top: -1px; }
+.runway i { position: absolute; width: 9px; height: 9px; border-radius: 50%; background: #fff4d9; left: 0; bottom: 1px; animation: rolling 1.55s ease-out infinite; }
+@keyframes rolling { 0% { opacity: 0; } 8% { opacity: 1; } 78% { transform: translate(179px,0); opacity: 1; } 87%,100% { transform: translate(181px,5px); opacity: 0; } }
+
+/* Keep the live green in view behind the field guide. */
+#story {
+  padding: 0; width: 100%; max-width: none; height: 100%; max-height: none; border: 0;
+  color: #fff3da; background: linear-gradient(90deg,#0c2828f7 0%,#102e2be3 24%,#16332da8 37%,#122d2a22 63%,transparent 80%);
+  overflow: auto;
+}
+#story::backdrop { background: transparent; }
+#story[open] { display: flex; }
+#story.space { background: linear-gradient(96deg,#101f35fa,#132b40ed 27%,#193547ae 44%,#1125382b 68%,transparent); }
+#story.space .woodland, #story:not(.space) .orbit { display: none; }
+body:has(#story[open]) #game > :not(canvas), #game[inert] > :not(canvas) { visibility: hidden; }
+.story-copy {
+  width: min(430px,85vw); margin: auto 0 auto clamp(30px,8vw,155px);
+  padding: 38px 0; text-shadow: 0 2px 15px #172d2a38; animation: arrive .48s ease-out;
+}
+@keyframes arrive { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+.story-banner { display: flex; align-items: center; gap: 17px; font-size: 10px; font-weight: 600; color: #ffdc9d; letter-spacing: .22em; text-transform: uppercase; }
+.story-banner svg { color: #f9e3b7; }
+.story-banner span { border-left: 1px solid #fff2cf63; padding: 5px 0 5px 18px; }
+#storyTitle { font: 400 clamp(48px,5.65vw,88px)/1 Georgia,serif; margin: 28px 0 23px; letter-spacing: -.05em; outline: none; text-wrap: balance; }
+#storyTitle em { display: block; font-size: .41em; letter-spacing: -.018em; line-height: 1.2; }
+#story.welcome #storyTitle { font-size: clamp(70px,8.7vw,124px); line-height: .97; letter-spacing: -.065em; }
+#storyTitle span { color: #f8b869; }
+#storyBody { font-size: clamp(15px,1.26vw,18px); line-height: 1.55; color: #f3efdb; max-width: 380px; text-wrap: pretty; }
+#storyBody p { margin: 0 0 14px; }
+#storyBody b { color: #ffda99; font-weight: 600; }
+#story.welcome #storyBody b { white-space: nowrap; }
+#storyBody .question { margin-top: 32px; font-size: 14px; font-weight: 600; }
+#storyActions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+#story button { font-size: 14px; border-radius: 24px; border-color: #f9edcd75; padding: 14px 21px; font-weight: 500; background: #0b232c38; }
+#story button:hover { background: #feeac52b; }
+#story .primary { background: #ffda97; border-color: #ffda97; color: #1a352f; font-weight: 600; }
+#story .primary:hover { background: #ffe8bf; }
+#story button.primary::after { content: '⟶'; font-weight: 400; margin-left: 15px; }
+#story #storyExtra { margin-top: 14px; border: none; background: transparent; font-size: 13px; padding: 7px 0; text-decoration: underline; text-underline-offset: 4px; color: #f4e1bb; }
+
+#game[data-daily=true] .hole-intro {
+  top: 6%; width: min(450px,75vw); text-shadow: 0 2px 7px #10291d, 0 0 25px #1a3028;
+  background: radial-gradient(ellipse,#162d2a91,transparent 72%); padding: 8px 0;
+}
+#game[data-daily=true] .hole-intro h2 { margin: 3px 0; font-size: 32px; }
+#game[data-daily=true] .hole-intro p { margin: 7px 0; }
+#game[data-daily=true] #scoreToggle { text-transform: uppercase; font-weight: bold; font-size: 11px; }
+#game[data-daily=true] .score { background: #1637329e; padding: 6px 11px; border-radius: 18px; }
+#game[data-daily=true] #scorecard { display: flex; gap: 7px; margin: 14px 0; }
+#game[data-daily=true] #scorecard div { flex: 1; }
+#game[data-daily=true] #scorecard .used { color: #183730; background: #eed39e; }
+#game[data-daily=true] #scorecard .used small { color: inherit; }
+.globe-button.locked { position: relative; }
+.globe-button.locked::before, .globe-button.locked::after { position: absolute; content: ""; }
+.globe-button.locked::before { right: 0; bottom: 2px; width: 7px; height: 8px; border-radius: 6px; border: 2px solid #ffdc9d; background: #1a3935; }
+.globe-button.locked::after { right: -2px; bottom: -3px; width: 15px; height: 10px; border-radius: 2px; background: #ffdc9d; }
+#playDaily { pointer-events: auto; display: block; margin: 0 auto; font-size: 11px; letter-spacing: .4px; color: #ffe6b5; border-color: #ffdb972e; background: #1b3746cc; }
+#playDaily:hover { background: #304e5f; }
+#skipFlight { position: absolute; right: 26px; bottom: 24px; z-index: 6; font-size: 13px; background: #132c43bd; color: #f9ebd6; }
+#skipFlight:hover { background: #254654; }
+.help { max-height: calc(100vh - 175px); overflow: auto; }
+@media(max-width:980px) {
+  #story, #story.space { background: linear-gradient(90deg,#0b292af7,#0e2929c9 40%,#12252f42 83%); }
+  .story-copy { margin-left: 6vw; }
+}
+@media(max-width:860px) {
+  #game[data-daily=true] .hole-intro { top: 90px; }
+}
+@media(max-width:600px) {
+  #story, #story.space { background: linear-gradient(0deg,#0b2529f7,#112e2bc9 70%,#1f323866); }
+  .story-copy { margin: auto auto 4vh; }
+  #story button { font-size: 13px; padding: 13px 16px; }
+  .header-right { gap: 6px; }
+  #game[data-daily=true] .score { gap: 6px; }
+  #game[data-daily=true] #scoreToggle { font-size: 9px; padding-right: 6px; }
+  #storyTitle { margin: 19px 0; }
+}
+@media(max-height:650px) {
+  .story-copy { padding: 18px 0; }
+  #storyTitle { font-size: 49px; margin: 15px 0; }
+  #story.welcome #storyTitle { font-size: 72px; }
+  #storyBody { font-size: 15px; }
+  #storyBody .question { margin-top: 18px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .story-copy, .runway i { animation: none; }
+  #loading { transition: none; }
+}

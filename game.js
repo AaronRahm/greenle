@@ -7,10 +7,15 @@ import { createCelebration } from './celebration.js';
 import { createPlanet } from './planet.js';
 import { newRound, recordHole, nextHole, roundTotal, roundComplete } from './round.js';
 import { loadProgress, saveProgress } from './progress.js';
+import { localDay, dayLabel, newDay, loadDaily, saveDaily, recordDaily, dailyResult } from './daily.js';
+import { createGuide } from './guide.js';
+import { createFlight } from './flight.js';
 import { cupDropPose } from './cup-animation.js';
 const $=id=>document.getElementById(id),canvas=$('view');
 const {sessions:courseSessions,lastCourseId,available}=loadProgress();
-let round,currentCourse;
+const challenge=loadDaily();
+let round,currentCourse,daily,loading=true,flight=null;
+const guide=createGuide(challenge,{play:playDaily,retry:reset,launch:startFlight,explore:togglePlanet});
 let world,renderer,scene,camera,green,ballMesh,shadow,aim,putter,strikeArea,contact,contours,grain,grainArrows,flag,celebration;
 let mode='green',travel=null,celebrationTime=0,introTime=0,selectedCourse=lastCourseId;
 const planet=createPlanet($('planetMarkers'),selectCourse);
@@ -44,8 +49,7 @@ function updateUI() {
   $('game').dataset.mode = mode==='green'?'green':mode==='planet'?'planet':'travel';
   $('game').dataset.theme=currentCourse.theme;
   $('courseName').textContent=currentCourse.name;
-  $('holeNumber').textContent=`${String(round.holeIndex+1).padStart(2,'0')} / 09`;
-  $('globe').disabled=!!travel;
+  $('globe').disabled=!!travel||!!flight;
   $('game').dataset.scheme = scheme;
   $('status').dataset.phase = inspect ? 'inspect' : phase;
   $('strokes').textContent = `${strokes} ${strokes === 1 ? 'stroke' : 'strokes'}`;
@@ -53,7 +57,7 @@ function updateUI() {
   $('fill').style.width = `${power * 100}%`;
   $('powerLabel').textContent = `${Math.round(power * 100)}%`;
   $('slider').value = Math.round(power * 100);
-  $('phase').textContent = inspect ? 'INSPECT THE GREEN' : ({ aim:'FIND YOUR LINE', back:'DRAWING BACK', ready:'PACE SET', rolling:'ON ITS WAY', dropping:'DROPPING IN', celebrating:'BEAUTIFULLY READ', holed:'HOLED OUT' })[phase];
+  $('phase').textContent = inspect ? 'INSPECT THE GREEN' : ({ aim:'FIND YOUR LINE', back:'DRAWING BACK', ready:'PACE SET', rolling:'ON ITS WAY', dropping:'DROPPING IN', celebrating:'BEAUTIFULLY READ', holed:'HOLED OUT', missed:'OUT OF STROKES' })[phase];
   $('guide').textContent = inspect ? 'Drag or arrow keys to look · I to putt · H behind the ball' : scheme === 'keyboard'
     ? '← → Aim · Hold ↓ / release to putt · Drag to look · Scroll to zoom'
     : 'Pull back & release · Or tap a line, set pace & Putt · R Reset';
@@ -84,7 +88,8 @@ function cancel() {
   message('A fresh look. Find your line.'); updateUI();
 }
 function shoot() {
-  if (mode!=='green' || inspect || drag?.kind==='camera' || !['back','ready'].includes(phase)) return;
+  if (mode!=='green' || guide.open || inspect || drag?.kind==='camera' || !['back','ready'].includes(phase)) return;
+  if(daily && (refreshDay() || strokes>=H.par))return;
   placeOnTurf(contact, ball.x, ball.z, 0.016);
   if (!strike(ball, angle, power)) return;
   setPanel(null);
@@ -96,8 +101,9 @@ function shoot() {
 function directAngle() {return Math.atan2(H.cup.x-ball.x,ball.z-H.cup.z);}
 function reset() {
   if(mode!=='green')return;
+  if(daily && refreshDay())return;
   ball = newBall(); ballMesh.quaternion.identity(); setPanel(null); angle = directAngle(); power = 0; phase = 'aim'; strokes = 0;
-  round.scores[round.holeIndex]=null;
+  if(!daily)round.scores[round.holeIndex]=null;
   clearDrag(); keys.clear(); inspect = false; contactTime = 0; drop = null; celebrationTime=0;celebration.clear();
   targetAz = az = -angle; targetElev = elev = T.cameraElevation; cameraDistance = targetDistance = T.cameraDistance; focus.copy(initialFocus());
   saveSession();
@@ -197,7 +203,8 @@ function positionCamera(away=0) {
   camera.lookAt(focus);
 }
 function showHoleIntro() {
-  introTime=4.5;$('holeMeta').textContent=`${currentCourse.name.toUpperCase()} · HOLE ${round.holeIndex+1} · PAR ${H.par}`;
+  introTime=4.5;
+  $('holeMeta').textContent=daily?`TODAY’S GREEN · TARGET ${H.par}`:`${currentCourse.name.toUpperCase()} · HOLE ${round.holeIndex+1} · PAR ${H.par}`;
   $('holeTitle').textContent=H.name;$('holeRead').textContent=H.read;$('holeIntro').classList.add('show');
 }
 function scoreMarkup() {
@@ -209,6 +216,26 @@ function totalStrokesLabel(card,currentStrokes) {
   return `${total} ${total===1?'stroke':'strokes'}`;
 }
 function updateScorecard() {
+  $('game').dataset.daily=daily;
+  $('playMode').textContent=daily?`DAILY · ${dayLabel(challenge.day,true).toUpperCase()}`:'FREE PLAY';
+  $('holeNumber').textContent=daily?`Target ${H.par}`:`${String(round.holeIndex+1).padStart(2,'0')} / 09`;
+  $('globe').classList.toggle('locked',!challenge.unlocked);
+  $('globe').title=challenge.unlocked?'Explore Free Play (E)':'Free Play locked · Make a hole in one (E)';
+  $('globe').setAttribute('aria-label',$('globe').title);
+  $('rules').textContent=daily?`Daily Greenle · Finish in ${H.par} strokes or fewer. ${challenge.unlocked?'Free Play is unlocked.':'A hole in one unlocks Free Play.'}`:'Free Play · Complete nine holes in as few strokes as possible.';
+  $('nextHint').hidden=daily;
+  $('exploreHint').textContent=challenge.unlocked?'Explore courses / return':'How to unlock Free Play';
+  $('scoreHeading').textContent=daily?'DAILY GREENLE':'YOUR ROUND';
+  $('replayNote').textContent=daily?'R starts a fresh attempt. Your best score stays until midnight.':'R replays the current hole. Earlier scores stay on your card.';
+  if(daily) {
+    $('scoreCourse').textContent=H.name;
+    $('scoreHole').textContent=`${dayLabel(challenge.day)} · Pinehaven · Target ${H.par}`;
+    $('scoreRead').textContent=H.read;
+    $('scorecard').innerHTML=Array.from({length:H.par},(_,i)=>
+      `<div class="${i<strokes?'used':''}"><small>Stroke</small><strong>${i+1}</strong></div>`).join('');
+    $('scoreTotal').textContent=`${H.par-strokes} remaining · Best today ${challenge.best??'–'}`;
+    return;
+  }
   $('scoreCourse').textContent=currentCourse.name;$('scorecard').innerHTML=scoreMarkup();
   $('scoreHole').textContent=`Hole ${round.holeIndex+1} · ${H.name} · Par ${H.par}`;
   $('scoreRead').textContent=H.read;
@@ -216,6 +243,10 @@ function updateScorecard() {
   $('scoreTotal').textContent=`${totalStrokesLabel(round,strokes)} · ${completed} of 9 holes complete`;
 }
 function showResult() {
+  if(daily){
+    keys.clear();clearDrag();setPanel(null);
+    guide.show(dailyResult({ball,strokes},H.par));return;
+  }
   const complete=roundComplete(round);
   $('win').hidden=false;
   $('winEyebrow').textContent=complete?'NINE GREENS. ONE GOOD WALK.':'BEAUTIFULLY READ';
@@ -225,7 +256,7 @@ function showResult() {
   $('next').innerHTML=complete?'Play a new round <span>↺</span>':'Next hole <span>→</span>';
 }
 function advanceHole() {
-  if(mode!=='green'||phase!=='holed')return;
+  if(daily||mode!=='green'||phase!=='holed')return;
   if(roundComplete(round))round=newRound(currentCourse.id);
   else if(!nextHole(round))return;
   setHole(courseHole(currentCourse.id,round.holeIndex));
@@ -256,7 +287,7 @@ function selectCourse(id) {
   selectedCourse=id;
   const course=COURSES.find(c=>c.id===id);
   $('selectedSubtitle').textContent=course.subtitle;$('selectedDescription').textContent=course.description;
-  const saved=id===currentCourse.id||courseSessions.has(id);
+  const saved=courseSessions.has(id);
   $('playCourse').textContent=`${saved?'Resume':'Play'} ${course.name} →`;
   $('courseCards').querySelectorAll('button').forEach(b=>{b.classList.toggle('selected',b.dataset.course===id);b.setAttribute('aria-pressed',b.dataset.course===id);});
   planet.select(id);
@@ -266,39 +297,96 @@ function showSaveStatus(saved) {
     'Saving is unavailable. Keep this tab open to hold your progress.';
 }
 function saveSession() {
+  if(daily) {
+    recordDaily(challenge,{ball,angle,strokes});
+    showSaveStatus(saveDaily(challenge));
+    return;
+  }
   const session={round,ball,angle,strokes,phase:ball.holed?'holed':phase,az,elev,targetAz,targetElev,cameraDistance,targetDistance,inspect};
   courseSessions.set(currentCourse.id,session);
   showSaveStatus(saveProgress(session));
 }
+function playDaily() {
+  challenge.welcomed=true;
+  if(refreshDay())return;
+  saveSession();showHoleIntro();
+}
+function refreshDay(){
+  if(!daily||localDay()===challenge.day)return false;
+  loadCourse('daily');saveSession();updateUI();
+  return true;
+}
 function loadCourse(id) {
-  currentCourse=COURSES.find(c=>c.id===id);
-  const saved=courseSessions.get(id);
-  round=saved?.round??newRound(id);setHole(courseHole(id,round.holeIndex));
-  ball=saved?.ball??newBall();angle=saved?.angle??directAngle();strokes=saved?.strokes??0;phase=saved?.phase??'aim';
+  daily=id==='daily';
+  if(daily && challenge.day!==localDay())Object.assign(challenge,newDay(localDay()));
+  currentCourse=COURSES.find(c=>c.id===(daily?'pines':id));
+  const saved=daily?challenge.lie:courseSessions.get(id);
+  round=daily?null:saved?.round??newRound(id);
+  setHole(daily?challenge.hole:courseHole(id,round.holeIndex));
+  ball=saved?.ball??newBall();angle=saved?.angle??directAngle();strokes=saved?.strokes??0;
+  phase=ball.holed?'holed':ball.rolling?'rolling':daily&&strokes>=H.par?'missed':'aim';
   az=saved?.az??-angle;elev=saved?.elev??T.cameraElevation;targetAz=saved?.targetAz??az;targetElev=saved?.targetElev??elev;inspect=scheme==='mouse'&&(saved?.inspect??false);
   cameraDistance=saved?.cameraDistance??T.cameraDistance;targetDistance=saved?.targetDistance??cameraDistance;
   power=0;accumulator=0;contactTime=0;drop=null;celebrationTime=0;clearDrag();keys.clear();
-  buildWorld();$('win').hidden=true;
+  setPanel(null);buildWorld();$('win').hidden=true;
   message(phase==='holed'?'A well-judged finish.':phase==='rolling'?'Let it roll.':'Read the slope. Trust the pace.');
-  if(phase==='holed')showResult();
   updateScorecard();
   if(!saved || (saved.layoutChanged && !strokes))showHoleIntro();
   else{introTime=0;$('holeIntro').classList.remove('show');}
 }
 function enterCourse(id) {
-  if(mode!=='planet')return;
-  if(id!==currentCourse.id){
+  if(!challenge.unlocked||mode!=='planet')return;
+  if(id!==(daily?'daily':currentCourse.id) || (daily && localDay()!==challenge.day)){
     loadCourse(id);
+    challenge.resumeCourses=!daily;
+    if(!daily)saveDaily(challenge);
     saveSession();
   }
   beginTravel('green');
 }
-function togglePlanet() {
-  if(travel)return;
-  if(mode==='planet'){enterCourse(currentCourse.id);return;}
+function preparePlanet() {
   cancel();keys.clear();clearDrag();setPanel(null);
-  saveSession();updateCourseProgress();selectCourse(currentCourse.id);beginTravel('planet');
+  saveSession();updateCourseProgress();selectCourse(daily?selectedCourse:currentCourse.id);
+  $('returnCourse').innerHTML=(daily?'← Daily Greenle':'← Return to your hole')+' <kbd>E</kbd>';
+  $('playDaily').hidden=daily;
 }
+function returnFromPlanet(){enterCourse(daily?'daily':currentCourse.id);}
+function togglePlanet() {
+  if(travel||flight||guide.open)return;
+  if(mode==='planet'){returnFromPlanet();return;}
+  if(daily && ['rolling','dropping','celebrating'].includes(phase))return;
+  if(!challenge.launched){
+    cancel();keys.clear();clearDrag();setPanel(null);
+    guide.show(challenge.unlocked?'invite':'locked');return;
+  }
+  preparePlanet();beginTravel('planet');
+}
+function startFlight(){
+  if(!challenge.unlocked||mode!=='green')return;
+  preparePlanet();
+  if(!$('motion').checked){finishFlight();return;}
+  flight=createFlight();mode='flight';
+  $('skipFlight').hidden=false;$('skipFlight').focus();updateUI();
+}
+function finishFlight(){
+  flight?.dispose();flight=null;
+  challenge.launched=true;saveDaily(challenge);
+  $('skipFlight').hidden=true;
+  mode='planet';$('planetUI').hidden=false;updateUI();
+}
+function updateFlight(dt) {
+  const t=flight.advance(dt);
+  if(t<.26) {
+    world.update(dt,true);positionCamera(.22*smooth(Math.min(1,t/.29)));renderer.render(scene,camera);
+  } else if(t>.58) {
+    const zoom=smooth(Math.max(0,(t-.55)/.45));
+    planet.update(dt,{distance:EXPERIENCE.planetArrivalDistance+(EXPERIENCE.planetDistance-EXPERIENCE.planetArrivalDistance)*zoom});
+    renderer.render(planet.scene,planet.camera);
+  } else renderer.clear();
+  flight.render(renderer,innerWidth/innerHeight);
+  if(t===1)finishFlight();
+}
+$('skipFlight').onclick=finishFlight;
 function beginTravel(destination) {
   travel={destination,elapsed:0};mode='travel';keys.clear();clearDrag();
   $('planetUI').hidden=true;updateUI();
@@ -313,10 +401,11 @@ function updateTravel(dt) {
   else{planet.update(dt,{distance:motion?EXPERIENCE.planetArrivalDistance+(EXPERIENCE.planetDistance-EXPERIENCE.planetArrivalDistance)*smooth((progress-.5)*2):EXPERIENCE.planetDistance,motion});renderer.render(planet.scene,planet.camera);}
   if(t===1){
     mode=travel.destination;travel=null;$('travelVeil').style.opacity='0';$('planetUI').hidden=mode!=='planet';
-    if(mode==='green'){positionCamera();if(phase==='holed')showResult();}updateUI();
+    if(mode==='green'){positionCamera();if(phase==='holed'||phase==='missed')showResult();}updateUI();
   }
 }
-$('globe').onclick=togglePlanet;$('returnCourse').onclick=()=>enterCourse(currentCourse.id);
+$('globe').onclick=togglePlanet;$('returnCourse').onclick=returnFromPlanet;
+$('playDaily').onclick=()=>enterCourse('daily');
 $('playCourse').onclick=()=>enterCourse(selectedCourse);
 $('planetLeft').onclick=()=>planet.spin(-.3);$('planetRight').onclick=()=>planet.spin(.3);
 
@@ -326,7 +415,8 @@ const shortcutActions = {
   m: toggleMute, '?': () => togglePanel('help')
 };
 window.addEventListener('keydown', e => {
-  if(e.ctrlKey || e.metaKey || e.altKey) return;
+  if(loading||guide.open||e.defaultPrevented||e.ctrlKey || e.metaKey || e.altKey) return;
+  if(flight){if(e.key==='Escape'){e.preventDefault();finishFlight();}return;}
   if(mode==='planet'){
     if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();planet.spin(e.key==='ArrowLeft'?-.15:.15);}
     if(e.key==='Escape'||e.key.toLowerCase()==='e'){e.preventDefault();if(!e.repeat)togglePlanet();}
@@ -475,16 +565,34 @@ canvas.addEventListener('pointercancel', cancelPointer);
 canvas.addEventListener('lostpointercapture', cancelPointer);
 
 function resize() {
+  if(!renderer)return;
   renderer.setSize(innerWidth,innerHeight);planet.resize(innerWidth,innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
 }
 window.addEventListener('resize', resize);
-loadCourse(lastCourseId);populateCourses();showSaveStatus(available);updateUI();
+let nextDateCheck=0;
+function start() {
+  loadCourse(challenge.resumeCourses?lastCourseId:'daily');
+  populateCourses();showSaveStatus(available);updateUI();
+  // Warm up the first rendered green behind the illustrated loading screen.
+  world.update(0,$('motion').checked);renderer.render(scene,camera);
+  setTimeout(()=>{
+    loading=false;$('game').inert=false;
+    $('loading').classList.add('done');$('loading').setAttribute('aria-hidden','true');
+    if(!challenge.welcomed)guide.show('welcome');
+    else if(phase==='holed'||phase==='missed')showResult();
+    requestAnimationFrame(frame);
+  },Math.max(0,1250-performance.now()));
+}
 function frame(now) {
   requestAnimationFrame(frame);
-  const dt = previous ? Math.min((now - previous) / 1000, 0.05) : 0;
+  const elapsed=previous?(now-previous)/1000:0,dt=Math.min(elapsed,.05);
   previous = now;
+  if(flight){updateFlight(Math.min(.16,elapsed));return;}
   if(mode==='planet'){planet.update(dt,{interactive:true,dragging:drag?.kind==='planet',motion:$('motion').checked});renderer.render(planet.scene,planet.camera);return;}
   if(travel){updateTravel(dt);return;}
+  if(daily && now>=nextDateCheck && !guide.open && phase==='aim' && !drag){
+    nextDateCheck=now+1000;refreshDay();
+  }
   canvas.dataset.aim=angle.toFixed(5);
   introTime=Math.max(0,introTime-dt);$('holeIntro').classList.toggle('show',introTime>0);
   const windTime = world.update(dt, $('motion').checked);
@@ -515,14 +623,15 @@ function frame(now) {
     if (!ball.rolling) {
       if (ball.holed) {
         phase = 'dropping';
-        recordHole(round,strokes);updateScorecard();
+        if(!daily)recordHole(round,strokes);
         drop = {entry:ball.cupEntry,elapsed:0,sounded:false};
         keys.clear();clearDrag();message('Found the cup.');
       } else {
-        phase = 'aim'; angle = Math.atan2(H.cup.x - ball.x, ball.z - H.cup.z); power = 0;
+        phase = daily && strokes>=H.par?'missed':'aim'; angle = directAngle(); power = 0;
         message('A new lie. Read it again.');
       }
-      saveSession();
+      saveSession();updateScorecard();
+      if(phase==='missed')showResult();
       updateUI();
     }
   } else accumulator = 0;
@@ -572,4 +681,4 @@ function frame(now) {
   if($('grainRead').textContent!==grainLabel)$('grainRead').textContent=grainLabel;
   renderer.render(scene,camera);
 }
-requestAnimationFrame(frame);
+requestAnimationFrame(start);

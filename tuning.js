@@ -66,6 +66,7 @@ export const EXPERIENCE = Object.freeze({
   celebrationDelay: 1.2,
   confettiCount: 90,
   travelDuration: 1.6,
+  launchDuration: 5.6,
   swoopDistance: 68,
   planetDistance: 17,
   planetArrivalDistance: 6.9
@@ -222,4 +223,54 @@ export function courseHole(courseId,index) {
   const hole=course.holes[index],r=course.rotation,c=Math.cos(r),s=Math.sin(r);
   const rotate=p=>({x:p.x*c-p.z*s,z:p.x*s+p.z*c});
   return {...hole,start:rotate(hole.start),cup:rotate(hole.cup),rotation:r,grainAngle:hole.grainAngle+r,shoulderRise:0,courseId,index,difficulty:index+1,par:index<6?2:3};
+}
+
+// Daily Pinehaven has its own terrain, independent of all three nine-hole cards.
+// Short banks give two strokes, longer crossings three, and compound ridges four.
+const dailyGreens = [
+  {name:'Foxglove bank', read:'A raised bank runs into a shallow pocket by the flag.',
+    par:2, length:5.2, slope:.022, slopeZ:-.009, wave:.008, grainAngle:-2.4,
+    bumps:[bump(1.55,.7,.113,2,1.7),bump(-1.8,-2,-.055,2,1.4)]},
+  {name:'Lookout pass', read:'Cross the saddle before the slope turns near the cup.',
+    par:3, length:7.3, slope:-.014, slopeZ:-.016, saddle:.003, wave:.017, grainAngle:2.2,
+    bumps:[bump(-1.8,.4,.16,2.1,2.2),bump(1.8,-2.5,.115,2.2,1.6)]},
+  {name:'Timberline', read:'Find the gap between two shoulders, then ride the falling ridge.',
+    par:4, length:8.95, slope:.011, slopeZ:.005, saddle:.004, wave:.023, grainAngle:-2.8,
+    bumps:[bump(1.25,2.4,.185,2,2),bump(-1.75,-.5,.21,2.2,1.7),bump(1.3,-3,.13,2,1.5)]},
+  {name:'Fern hollow', read:'A soft basin catches the ball just before the climb.',
+    par:3, length:6.8, slope:.02, slopeZ:-.012, wave:-.012, grainAngle:-1.1,
+    bumps:[bump(-1,1.4,-.14,2.3,1.65),bump(1.65,-2,.13,2.25,2)]},
+  {name:'Juniper bend', read:'Watch the short descent curl away from the high ground.',
+    par:2, length:5.7, slope:-.022, slopeZ:.013, saddle:.003, grainAngle:1.6,
+    bumps:[bump(-1.45,-.85,.095,1.8,1.9),bump(.9,2.25,-.07,2.25,2)]},
+  {name:'Eagle crest', read:'Carry the first rise, cross the hollow and climb to the pin.',
+    par:4, length:8.45, slope:-.015, slopeZ:-.015, wave:-.026, grainAngle:2.55,
+    bumps:[bump(-1.1,2,.21,2,1.65),bump(1.35,-.6,-.146,2.5,1.8),bump(.6,-3.4,.16,1.8,1.85)]},
+  {name:'Sunset trail', read:'A long cross slope eases as the green rolls over the crest.',
+    par:3, length:7.6, slope:.019, slopeZ:.006, wave:.013, grainAngle:.8,
+    bumps:[bump(1.45,.85,.164,2.3,2),bump(-1.2,-2.3,.115,2.4,1.65)]},
+  {name:'Quail run', read:'Read the shoulder beyond the dip, especially at low speed.',
+    par:2, length:5.95, slope:.018, slopeZ:-.013, wave:-.011, grainAngle:2.8,
+    bumps:[bump(.8,1.7,-.08,1.85,1.45),bump(1.65,-1.7,.11,1.85,1.7)]},
+  {name:'Cinder falls', read:'The slope reverses on the descent to a banked finish.',
+    par:4, length:9.15, slope:-.01, slopeZ:.013, saddle:-.0035, wave:.019, grainAngle:1.9,
+    bumps:[bump(1.8,2,.17,2,2.25),bump(-.8,0,-.13,2.2,2),bump(-1.8,-3,.167,2.3,1.75)]}
+];
+
+export function dailyHole(day) {
+  // Local calendar ordinal as a seed. Vary the landform itself, the lie, the
+  // grain and the pin without depending on the browser's random sequence.
+  let seed=Math.imul(day,0x9e3779b1)>>>0;
+  const offset=range=>{
+    seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+    return range*(seed/2147483648-1);
+  };
+  const index=((day%dailyGreens.length)+dailyGreens.length)%dailyGreens.length;
+  const {length,bumps,...base}=dailyGreens[index];
+  const side=offset(1)<0?-1:1, half=(length+offset(.38))/2, line=offset(.74), centre=offset(.42);
+  return {...base, courseId:'daily', shoulderRise:0, rotation:0,
+    start:{x:centre+line,z:half+.2}, cup:{x:centre-line,z:.2-half},
+    slope:side*(base.slope+offset(.004)), slopeZ:base.slopeZ+offset(.004),
+    saddle:side*(base.saddle??0), wave:side*(base.wave??0), grainAngle:side*(base.grainAngle+offset(.42)),
+    bumps:bumps.map(b=>bump(side*(b.x+offset(.31)),b.z+offset(.28),b.amplitude*(1+offset(.17)),b.wx,b.wz))};
 }

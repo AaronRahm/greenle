@@ -5,21 +5,10 @@ const prefix = 'greenle:course-play:v1:';
 const lastCourseKey = prefix + 'last-course';
 const positive = n => Number.isSafeInteger(n) && n > 0;
 
-function restoreSession(course, data) {
-  const {id,holes,layoutVersion}=course;
-  const { round, ball, strokes, angle } = data ?? {};
-  if (round?.courseId !== id || !ball || !Number.isFinite(angle) ||
-      !Number.isSafeInteger(strokes) || strokes < 0) return null;
-
-  const { holeIndex, scores } = round;
-  if (!Number.isInteger(holeIndex) || holeIndex < 0 || holeIndex >= holes.length ||
-      !Array.isArray(scores) || scores.length !== holes.length) return null;
-  if (!scores.every((score, i) => {
-    if (i < holeIndex) return positive(score);
-    if (i === holeIndex && ball.holed) return positive(score) && score === strokes;
-    return score === null;
-  })) return null;
-
+export function restoreLie(data) {
+  const { ball, strokes, angle } = data ?? {};
+  if (!ball || !Number.isFinite(angle) || !Number.isSafeInteger(strokes) ||
+      strokes < 0 || (ball.holed && !strokes)) return null;
   const { x, z, vx, vz, rolling, holed, travel, rollTime } = ball;
   if (![x, z, vx, vz, travel, rollTime].every(Number.isFinite) ||
       Math.abs(x) > T.halfWidth || Math.abs(z) > T.halfLength ||
@@ -29,11 +18,27 @@ function restoreSession(course, data) {
 
   // Only a struck ball can resume moving. Never re-arm a backswing or replay
   // the cup animation for an already recorded score.
-  const session = {
-    round: { courseId: id, holeIndex, scores }, strokes, angle,
+  return {
+    strokes, angle,
     ball: { x, z, vx, vz, rolling, holed, travel, rollTime, cupEntry: null },
     phase: holed ? 'holed' : rolling ? 'rolling' : 'aim'
   };
+}
+
+function restoreSession(course, data) {
+  const {id,holes,layoutVersion}=course;
+  const session=restoreLie(data);
+  if (!session || data.round?.courseId !== id) return null;
+  const {strokes,ball:{holed}}=session;
+  const { holeIndex, scores } = data.round;
+  if (!Number.isInteger(holeIndex) || holeIndex < 0 || holeIndex >= holes.length ||
+      !Array.isArray(scores) || scores.length !== holes.length) return null;
+  if (!scores.every((score, i) => {
+    if (i < holeIndex) return positive(score);
+    if (i === holeIndex && holed) return positive(score) && score === strokes;
+    return score === null;
+  })) return null;
+  session.round={ courseId:id, holeIndex, scores };
   // Saves made before course-specific layouts have no version. Keep scores
   // and struck balls, but place an unplayed ball or a sunk ball on its new mark.
   if ((data.layoutVersion ?? 1) !== layoutVersion) {

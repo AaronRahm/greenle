@@ -1,6 +1,6 @@
-# Greenle · Course Play
+# Greenle
 
-A quiet, browser-based putting game about reading the slope and judging the pace. Three animated environments, each with a nine-hole round: **Pinehaven** (golden-hour forest), **Coral Current** (underwater reef), and **Aurora Reach** (arctic). This is the professor-demo Course Play version; date-based daily Greenle, rotating daily worlds, streaks, and sharing are future work.
+A quiet, browser-based putting game about reading the slope and judging the pace. Start with one daily Pinehaven green. A hole in one opens Free Play across **Pinehaven** (golden-hour forest), **Coral Current** (underwater reef), and **Aurora Reach** (arctic).
 
 ## Run locally
 
@@ -10,15 +10,23 @@ From this folder, run:
 node server.mjs
 ```
 
-Open **http://127.0.0.1:4173/** in a desktop browser. Keep the terminal running; Ctrl+C stops the server. No installation or build step is needed. Three.js and its MIT license are included locally. Any static host can serve `index.html`, `style.css`, all root JavaScript modules, and `vendor/`. Use HTTP rather than opening the HTML file directly.
+Open **http://127.0.0.1:4173/** in a desktop browser. Keep the terminal running. Ctrl+C stops the server. No installation or build step is needed. Three.js and its MIT license are included locally. A static host needs `index.html`, both CSS files, `sunrise.svg`, all root JavaScript modules and `vendor/`. Use HTTP to load the modules.
 
-## Play a round
+## Daily Greenle
+
+New players can choose **How to play** or **I know how**. Everyone on the same local calendar date gets the same green. The date seeds the terrain, grass direction, ball position and pin in `dailyHole()` in `tuning.js`. A new green arrives at local midnight.
+
+Short banks give you two strokes, longer crossings three and compound ridges four. Click **Target** for the reading hint, strokes left and best score. Keep putting from each new lie until you sink the ball or run out of strokes. **R** starts another attempt on the same green. Retries are unlimited and keep your best finish for that date.
+
+Sink your first stroke on any daily attempt to unlock **Free Play** in this browser. Choose **Show me around** for the tour or **Launch Free Play** to ride the rocket to the globe. Escape skips the flight. Turning off scenery animation or using reduced motion skips it automatically. Existing course scorecards are preserved and become accessible after the daily ace.
+
+## Free Play
 
 Each course has nine distinct greens. Pinehaven starts with a gentle side slope and builds to rolling ridges and hollows. Coral Current winds through channels and across banks. Aurora Reach tests pace on raised shelves and steep descents. Open the scorecard to revisit the current hole's name, par and reading hint. A missed putt can be played again from where it stops.
 
 A successful ball rolls into the cup, then a small burst of confetti rises from the opening. The result waits another 1.2 seconds before appearing. Choose **Next hole** or press **N**. The ninth result shows the complete scorecard and offers a new round. Par is 21.
 
-Click the **globe** at the top right, or press **E**, to swoop out to the planet. Drag the planet, use its spin buttons, or use Left/Right. Course cards show the current hole and total strokes for each round in progress. Select a course pin or course card, then Play/Resume. **Return to your hole**, E, or Esc returns to the current course. Exploring pauses ball movement and celebrations.
+Click the **globe** at the top right, or press **E**, to swoop out to the planet. Drag the planet, use its spin buttons, or use Left/Right. Course cards show the current hole and total strokes for each round in progress. Select a course pin or course card, then Play/Resume. **Return to your hole**, E, or Esc returns to the current course. **Play Daily Greenle** returns to Pinehaven’s separate daily challenge. Exploring pauses ball movement and celebrations.
 
 **Progress saves automatically for each course.** Reopen the same game address in the same browser profile to resume your last course with its scorecard, current hole, strokes and ball position. A putt in motion resumes rolling. A finished hole reopens at the result so you can advance. Closing during a backswing cancels it. Saves stay in this browser and are lost if you clear the site's data. If the browser blocks saving, the scorecard lets you know and you can still switch courses while the tab stays open.
 
@@ -80,9 +88,10 @@ node tests/physics.mjs
 node tests/cup.mjs
 node tests/courses.mjs
 node tests/progress.mjs
+node tests/daily.mjs
 ```
 
-Or `npm test`. These cover terrain gradients, stopping, grain, determinism, speed-sensitive capture/drop, recoverable misses, all 27 course/hole combinations, scoring, the nine-hole limit, saved rounds and recovery from interrupted shots or damaged saves. `VERIFICATION.md` records browser playthroughs and what still needs hands-on checking.
+Or `npm test`. These cover terrain gradients, stopping, grain, determinism, speed-sensitive capture/drop, recoverable misses, all 27 course/hole combinations, scoring, the nine-hole limit, saved rounds and recovery from interrupted shots or damaged saves. The daily suite checks 365 dates for distinct, aceable greens and verifies date changes, target limits, the unlock and separate saves. `VERIFICATION.md` records browser playthroughs and what still needs hands-on checking.
 
 The browser checks are functional automation, separate from a physical trackpad playtest. The user confirmed physical trackpad playtesting with contours off on December 8, 2026, before the first commit.
 
