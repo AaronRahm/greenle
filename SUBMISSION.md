@@ -10,7 +10,7 @@
 - Physical trackpad playtest with contours off: **confirmed by the user on December 8, 2026**, in `prompts/011-setup-confirmations.txt`.
 - Git installation: **verified working**, version 2.39.5 (Apple Git-154), with tools at `/Library/Developer/CommandLineTools`. Local `main` tracks `origin/main`.
 - GitHub: signed in as **AaronRahm**. Created the requested public repository at **https://github.com/AaronRahm/greenle** and connected it as `origin`.
-- Published playable URL: not yet deployed.
+- [Play Greenle on GitHub Pages](https://aaronrahm.github.io/greenle/). Public access verified on December 14, 2026.
 
 ## First push checklist
 
@@ -56,13 +56,15 @@ The initial baseline, setup records and ledger-only updates are excluded from th
 node scripts/export-prompts.mjs
 ```
 
-## Final steps after the required revisions
+## Submission links and release checks
 
-- Update README to describe the final features, play controls, local run instructions and architecture; commit and push that documentation.
-- Publish the static game using GitHub Pages or an agreed host. Verify the live URL in a fresh browser session without professor sign-in and check that all assets load.
-- Verify the repository is accessible to the professor and that the required revision commits are present remotely.
-- Regenerate and deliver the complete prompt record, playable URL and repository URL.
-- Draft the short email to Professor Zeidenberg with both links and the prompt record. Leave it for user review; do not send it.
+- [Play Greenle](https://aaronrahm.github.io/greenle/) in a desktop browser.
+- [Open the public repository](https://github.com/AaronRahm/greenle) and [read the finished project description](README.md).
+- [View the verbatim prompt record](PROMPT-RECORD.txt) or [open the plain text version](https://aaronrahm.github.io/greenle/PROMPT-RECORD.txt).
+
+The [final documentation commit](https://github.com/AaronRahm/greenle/commit/bd8fc1437732c24d19a48480a9eec3c4efb9bc53) followed all nine gameplay revisions. Each of the nine hashes above was verified in the history of the remote main branch, with its corresponding prompt and code change.
+
+All seven Node suites passed. GitHub Pages served the homepage, every runtime file and the prompt record byte for byte as tested. A fresh browser tab displayed the 3D Pinehaven green and opened the tutorial without sign-in. The public repository, README and prompt record also opened without credentials.
 
 ## Setup verification — December 8, 2026
 
