@@ -71,7 +71,7 @@ export const EXPERIENCE = Object.freeze({
   planetArrivalDistance: 6.9
 });
 export const COURSES = Object.freeze([
-  { id:'pines', name:'Pinehaven', theme:'forest', subtitle:'A golden-hour woodland', description:'Wind through the pines. Long shadows. Nine quiet reads.', color:'#e8bd78', lat:18, lon:-32, rotation:0 },
+  { id:'pines', name:'Pinehaven', theme:'forest', subtitle:'A golden-hour woodland', description:'Wind through the pines. Long shadows. Nine quiet reads.', color:'#e8bd78', flagColor:'#ff5b32', lat:18, lon:-32, rotation:0 },
   { id:'reef', name:'Coral Current', theme:'underwater', subtitle:'Beneath the blue', description:'Read the seagrass beneath drifting fish and dancing light.', color:'#70e6d2', flagColor:'#ff6044', lat:-22, lon:34, rotation:.35 },
   { id:'arctic', name:'Aurora Reach', theme:'arctic', subtitle:'At the edge of the world', description:'Glacial greens, falling snow, and a sky that never stands still.', color:'#b5c5ff', flagColor:'#ffbb48', lat:62, lon:8, rotation:-.3 }
 ]);

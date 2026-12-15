@@ -198,4 +198,9 @@ okay now lets make it so that your progress on each course saves even if you ref
 okay now we need to look at making the coral current and aurora reach environments much more visually interesting and complex. following the same artistic style that has been a trend. 
 
 
+===== prompts/018-pinehaven-scenery.txt =====
+
+okay now lets do the same for pinehaven. make the forest more visually interesting and complex while keeping that firewatch inspired style.
+
+
 ===== END OF PROMPT RECORD =====

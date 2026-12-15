@@ -1,6 +1,13 @@
 import * as THREE from './vendor/three.module.js';
 import { createReef } from './reef.js';
 import { createArctic } from './arctic.js';
+import { createPinehaven } from './pinehaven.js';
+
+const themes = {
+  forest: {build:createPinehaven, fill:0xffceda, intensity:.72},
+  underwater: {build:createReef, fill:0xffede5, intensity:1.64},
+  arctic: {build:createArctic, fill:0xffceda, intensity:1.12}
+};
 
 // When the camera backs into the scenery, fade only the foreground props.
 // In perspective, 1 / gl_FragCoord.w is the distance along the view axis.
@@ -31,8 +38,8 @@ export function createEnvironment(scene, theme, landHeight, random, rotation, ti
   surroundings.add(world);
   scene.add(surroundings);
   // Soft reflected light lifts the near sides of the flag, trees and coral.
-  const reef = theme === 'underwater';
-  const fill = new THREE.DirectionalLight(reef ? 0xffede5 : 0xffceda, reef ? 1.64 : 1.12);
+  const style = themes[theme];
+  const fill = new THREE.DirectionalLight(style.fill,style.intensity);
   fill.position.set(6,3,10);
   world.add(fill);
   const c = Math.cos(rotation), s = Math.sin(rotation);
@@ -42,9 +49,9 @@ export function createEnvironment(scene, theme, landHeight, random, rotation, ti
 
   // Keep individual colours and orientations, but submit each repeated shape
   // in one draw call. Only nearby objects need a pass through the shadow map.
-  function batch(geometry, {shadow=false, material} = {}) {
+  function batch(geometry, {shadow=false, receive=shadow, material, depth, fade=true} = {}) {
     const entries = [];
-    batches.push({geometry, entries, shadow, material});
+    batches.push({geometry, entries, shadow, receive, material, depth, fade});
     return ([x,y,z], [w,h,d], color, yaw=0, roll=0, pitch=0) => {
       transform.position.set(x,y,z);
       transform.scale.set(w,h,d);
@@ -70,21 +77,23 @@ export function createEnvironment(scene, theme, landHeight, random, rotation, ti
     world.add(dome);
   }
 
-  const build = reef ? createReef : createArctic;
-  const environment = build({world, surroundings, random, ground, time, batch, sky});
-  for (const {entries, geometry, shadow, material} of batches) {
+  const environment = style.build({world, surroundings, random, ground, time, batch, sky});
+  surroundings.traverse(object=>{
+    if(object.isInstancedMesh || object.isPoints) clearSightline(object.material);
+  });
+  for (const {entries, geometry, shadow, receive, material, depth, fade} of batches) {
     const mesh = new THREE.InstancedMesh(geometry, material ??
       new THREE.MeshStandardMaterial({roughness:.9, flatShading:true}), entries.length);
     entries.forEach(([matrix,color],i) => {
       mesh.setMatrixAt(i,matrix);
       mesh.setColorAt(i, new THREE.Color(color));
     });
-    mesh.castShadow = mesh.receiveShadow = shadow;
+    mesh.castShadow = shadow;
+    mesh.receiveShadow = receive;
+    if(depth) mesh.customDepthMaterial=depth;
+    if(fade) clearSightline(mesh.material);
     world.add(mesh);
   }
-  surroundings.traverse(object=>{
-    if(object.isInstancedMesh || object.isPoints) clearSightline(object.material);
-  });
   environment.update(0);
   return environment;
 }
