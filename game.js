@@ -7,6 +7,7 @@ import { createCelebration } from './celebration.js';
 import { createPlanet } from './planet.js';
 import { newRound, recordHole, nextHole, roundTotal, roundComplete } from './round.js';
 import { loadProgress, saveProgress } from './progress.js';
+import { loadPreferences, savePreference } from './preferences.js';
 import { localDay, dayLabel, newDay, loadDaily, saveDaily, recordDaily, dailyResult } from './daily.js';
 import { createGuide } from './guide.js';
 import { stats } from './scorecard.js';
@@ -20,8 +21,10 @@ const guide=createGuide(challenge,{play:playDaily,retry:reset,launch:startFlight
 let world,renderer,scene,camera,green,ballMesh,shadow,aim,putter,strikeArea,contact,contours,grain,grainArrows,flag,celebration;
 let mode='green',travel=null,celebrationTime=0,introTime=0,selectedCourse=lastCourseId;
 const planet=createPlanet($('planetMarkers'),selectCourse);
-let ball, angle, power = 0, phase = 'aim', scheme = 'keyboard';
-let strokes = 0, inspect = false, muted = false, drag = null, audio;
+const preferences = loadPreferences(matchMedia('(prefers-reduced-motion: reduce)').matches);
+let {scheme, muted} = preferences;
+let ball, angle, power = 0, phase = 'aim';
+let strokes = 0, inspect = false, drag = null, audio;
 const keys = new Set();
 let az = 0, elev = T.cameraElevation, targetAz = 0, targetElev = T.cameraElevation;
 let cameraDistance = T.cameraDistance, targetDistance = T.cameraDistance;
@@ -30,7 +33,19 @@ const focus = new THREE.Vector3();
 const grainOrigin=new THREE.Vector3(),grainTip=new THREE.Vector3(),rollAxis=new THREE.Vector3();
 let accumulator = 0, previous = 0, contactTime = 0, drop = null;
 const ray = new THREE.Raycaster(), pointer = new THREE.Vector2();
-$('motion').checked = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+for (const id of ['contours','grainOverlay','motion']) {
+  $(id).checked = preferences[id];
+  $(id).onchange = () => {
+    if (id === 'contours') contours.visible = $(id).checked;
+    if (id === 'grainOverlay') grainArrows.visible = $(id).checked;
+    remember(id, $(id).checked);
+  };
+}
+updateMuteButton();
+
+function remember(name, value) {
+  if (!savePreference(name, value)) $('settingsWarning').hidden = false;
+}
 
 function sound(cupSound = false) {
   if (muted) return;
@@ -114,6 +129,7 @@ function reset() {
 }
 function setScheme(next) {
   cancel(); keys.clear(); clearDrag(); inspect = false; scheme = next;
+  remember('scheme', scheme);
   message('Read the slope. Trust the pace.'); updateUI();
 }
 $('keyboard').onclick = () => setScheme('keyboard');
@@ -132,10 +148,14 @@ function togglePanel(name) {
   keys.clear();
   setPanel($(name === 'camera' ? 'cameraPanel' : name==='score'?'scorePanel':'helpPanel').hidden ? name : null);
 }
-function toggleMute() {
-  muted = !muted;
+function updateMuteButton() {
   $('mute').innerHTML = `${muted ? 'Sound off' : 'Sound on'} <kbd>M</kbd>`;
   $('mute').setAttribute('aria-pressed', muted);
+}
+function toggleMute() {
+  muted = !muted;
+  updateMuteButton();
+  remember('muted', muted);
 }
 function toggleInspect() {
   if (scheme !== 'mouse' || mode !== 'green') return;
@@ -143,17 +163,7 @@ function toggleInspect() {
   inspect = !inspect; clearDrag(); keys.clear(); setPanel(null);
   message(inspect ? 'Your line stays set. I to return to putting.' : 'Read the slope. Trust the pace.'); updateUI();
 }
-function toggleContours() {
-  $('contours').checked = !$('contours').checked;
-  contours.visible = $('contours').checked;
-}
-function toggleGrain() {
-  $('grainOverlay').checked = !$('grainOverlay').checked;
-  grainArrows.visible = $('grainOverlay').checked;
-}
 $('mute').onclick = toggleMute;
-$('contours').onchange = e => { contours.visible = e.target.checked; };
-$('grainOverlay').onchange = e => { grainArrows.visible = e.target.checked; };
 $('inspect').onclick = toggleInspect;
 $('viewMenu').onclick = () => togglePanel('camera');
 $('helpToggle').onclick = () => togglePanel('help');
@@ -426,7 +436,7 @@ $('planetLeft').onclick=()=>planet.spin(-.3);$('planetRight').onclick=()=>planet
 
 const shortcutActions = {
   e: togglePlanet, n: advanceHole, r: reset, i: toggleInspect, h: () => $('home').click(),
-  v: () => togglePanel('camera'), c: toggleContours, g: toggleGrain, w: openWeek,
+  v: () => togglePanel('camera'), c: () => $('contours').click(), g: () => $('grainOverlay').click(), w: openWeek,
   m: toggleMute, '?': () => togglePanel('help')
 };
 window.addEventListener('keydown', e => {

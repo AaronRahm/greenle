@@ -1,0 +1,1 @@
+okay let's do revision 8. make it so that the game remembers your controls, sound, contours, grass grain and animation settings even after you close it.

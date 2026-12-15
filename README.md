@@ -45,7 +45,7 @@ The hole counter at the top opens the scorecard. **R resets only the current hol
 - **Keyboard:** Left/Right aim. Hold Down to draw back; **release Down to strike**. Escape cancels before release. Aim locks during the backswing. Drag anywhere on the green to orbit/tilt the camera, and use two-finger trackpad scrolling (or the mouse wheel) to zoom. No Inspect toggle is needed.
 - **Mouse / Trackpad:** move to aim, then pull down from the ball or its ring and release. Alternatively, tap a line or choose Lock aim, adjust the power slider, and press Putt. Both options use the same shot and physics model as the keyboard.
 - **Camera:** View opens orbit/tilt buttons and, in Keys mode, zoom buttons. Pointer mode keeps its separate **Inspect** toggle for camera dragging or arrow-key camera movement. Camera movement preserves the selected line; starting a Keys camera gesture cancels any pending backswing so releasing Down cannot accidentally strike. **H** returns behind the selected line and restores normal zoom. Switching back to Keys leaves Pointer's Inspect mode automatically.
-- **Settings:** optional true height contours and grain arrows, sound mute, and scenery animation. Reduced-motion preferences initially disable ambient motion and shorten the globe transition.
+- **Settings** — Greenle remembers your choice of Keys or Pointer, sound, contours, grass grain and scenery animation in this browser at the same game address. Changes save immediately and apply across Daily and Free Play. Scenery animation follows the device’s reduced-motion preference until you choose a setting in View.
 
 | Key | Action |
 | --- | --- |
@@ -99,6 +99,7 @@ node tests/courses.mjs
 node tests/progress.mjs
 node tests/daily.mjs
 node tests/scorecard.mjs
+node tests/preferences.mjs
 ```
 
 Or `npm test`. These cover terrain gradients, stopping, grain, determinism, speed-sensitive capture/drop, recoverable misses, all 27 course/hole combinations, scoring, the nine-hole limit, saved rounds and recovery from interrupted shots or damaged saves. The daily suite checks 365 dates for distinct, aceable greens and verifies date changes, target limits, the unlock and separate saves. The scorecard suite checks streaks, flag upgrades, old saves, calendar boundaries and shared results. `VERIFICATION.md` records browser playthroughs and what still needs hands-on checking.
